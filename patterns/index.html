@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>斑纹生成器 · v made this</title>
+<meta name="description" content="两种化学物质互相反应，长出豹纹、斑马纹和珊瑚。">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🐆</text></svg>">
+<link rel="stylesheet" href="/shared.css">
+<style>
+  body { min-height: 100vh; display: flex; flex-direction: column; align-items: center; padding: 64px 14px 28px; gap: 14px; user-select: none; -webkit-user-select: none; }
+  .stage { width: min(1000px, 100%); touch-action: none; }
+  canvas { display: block; width: 100%; height: min(60vh, 620px); border: 3px solid var(--ink); border-radius: 16px; box-shadow: 5px 5px 0 var(--ink); cursor: crosshair; }
+  details { max-width: 560px; font-size: 14px; line-height: 1.8; opacity: .75; }
+  summary { cursor: pointer; font-weight: 800; text-align: center; }
+</style>
+</head>
+<body>
+  <a class="back" href="/">← <span class="v">v</span> made this</a>
+  <h1 class="page-title">斑纹生成器 🐆</h1>
+  <div class="toolbar" id="presets"></div>
+  <div class="stage"><canvas id="cv"></canvas></div>
+  <div class="toolbar">
+    <button class="btn" id="seed">🎲 随手撒点</button>
+    <button class="btn" id="palette">🎨 换颜色</button>
+    <button class="btn" id="clear">清空</button>
+  </div>
+  <p class="hint">在画面上<b>点或拖着画</b>，花纹会从你画的地方长出来 · 切换上面的花纹类型，已有的图案会慢慢变形</p>
+  <details>
+    <summary>这是怎么长出来的？</summary>
+    画面上有两种看不见的“化学物质”A 和 B。B 碰到 A 会把 A 变成更多的 B，B 自己又会慢慢消失，同时两者都在往四周扩散，只是 A 扩散得比 B 快。<br>
+    就这么几条规则，调一调“补充 A 的速度”和“B 消失的速度”，就能长出斑点、条纹、迷宫和珊瑚。图灵在 1952 年就猜测动物身上的斑纹是这样来的，这个模型叫 Gray-Scott 反应扩散。
+  </details>
+
+<script>
+(() => {
+  const cv = document.getElementById('cv'), ctx = cv.getContext('2d');
+  const PRESETS = [
+    { name: '🐆 豹纹斑点', f: 0.0367, k: 0.0649 },
+    { name: '🦓 斑马迷宫', f: 0.029,  k: 0.057 },
+    { name: '🪸 珊瑚',     f: 0.0545, k: 0.062 },
+    { name: '👆 指纹',     f: 0.037,  k: 0.06 },
+    { name: '🫧 泡泡',     f: 0.039,  k: 0.058 },
+  ];
+  const PALETTES = [
+    [[246, 241, 231], [255, 210, 63], [255, 90, 54], [29, 27, 24]],
+    [[11, 11, 22], [40, 60, 140], [159, 216, 255], [255, 255, 255]],
+    [[255, 250, 240], [143, 194, 122], [44, 90, 60], [10, 30, 20]],
+    [[20, 10, 30], [255, 90, 160], [255, 200, 120], [255, 255, 230]],
+  ];
+  let preset = PRESETS[0], pal = 0;
+
+  // 模拟网格比画布小，放大显示（顺便显得柔和）
+  const rect = cv.getBoundingClientRect();
+  const COLS = window.innerWidth < 640 ? 150 : 240;
+  const ROWS = Math.round(COLS * rect.height / rect.width);
+  const N = COLS * ROWS;
+  let A = new Float32Array(N), B = new Float32Array(N), A2 = new Float32Array(N), B2 = new Float32Array(N);
+  const off = document.createElement('canvas'); off.width = COLS; off.height = ROWS;
+  const octx = off.getContext('2d'), img = octx.createImageData(COLS, ROWS);
+
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  cv.width = rect.width * dpr; cv.height = rect.height * dpr;
+
+  function clear() { A.fill(1); B.fill(0); }
+  function blob(cx, cy, r) {
+    for (let y = -r; y <= r; y++) for (let x = -r; x <= r; x++) {
+      if (x * x + y * y > r * r) continue;
+      const X = (cx + x + COLS) % COLS, Y = (cy + y + ROWS) % ROWS;
+      B[Y * COLS + X] = 1; A[Y * COLS + X] = 0.5;
+    }
+  }
+  function seed() { for (let i = 0; i < 14; i++) blob(Math.random() * COLS | 0, Math.random() * ROWS | 0, 2 + (Math.random() * 4 | 0)); }
+
+  const DA = 1.0, DB = 0.5;
+  function step() {
+    const { f, k } = preset;
+    for (let y = 0; y < ROWS; y++) {
+      const ym = ((y - 1 + ROWS) % ROWS) * COLS, y0 = y * COLS, yp = ((y + 1) % ROWS) * COLS;
+      for (let x = 0; x < COLS; x++) {
+        const xm = (x - 1 + COLS) % COLS, xp = (x + 1) % COLS, i = y0 + x;
+        const a = A[i], b = B[i];
+        const la = -a + 0.2 * (A[y0 + xm] + A[y0 + xp] + A[ym + x] + A[yp + x]) + 0.05 * (A[ym + xm] + A[ym + xp] + A[yp + xm] + A[yp + xp]);
+        const lb = -b + 0.2 * (B[y0 + xm] + B[y0 + xp] + B[ym + x] + B[yp + x]) + 0.05 * (B[ym + xm] + B[ym + xp] + B[yp + xm] + B[yp + xp]);
+        const abb = a * b * b;
+        A2[i] = Math.min(1, Math.max(0, a + DA * la - abb + f * (1 - a)));
+        B2[i] = Math.min(1, Math.max(0, b + DB * lb + abb - (k + f) * b));
+      }
+    }
+    [A, A2] = [A2, A]; [B, B2] = [B2, B];
+  }
+
+  function draw() {
+    const P = PALETTES[pal], d = img.data;
+    for (let i = 0; i < N; i++) {
+      let v = Math.min(1, Math.max(0, (A[i] - B[i]) * -1 + 0.5)); // 0..1，B 越多越接近 1
+      v = Math.min(1, Math.max(0, (v - 0.25) * 1.6));
+      const s = v * (P.length - 1), j = Math.min(P.length - 2, s | 0), t = s - j;
+      const c0 = P[j], c1 = P[j + 1], o = i * 4;
+      d[o] = c0[0] + (c1[0] - c0[0]) * t; d[o + 1] = c0[1] + (c1[1] - c0[1]) * t; d[o + 2] = c0[2] + (c1[2] - c0[2]) * t; d[o + 3] = 255;
+    }
+    octx.putImageData(img, 0, 0);
+    ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = 'high';
+    ctx.drawImage(off, 0, 0, cv.width, cv.height);
+  }
+
+  // 画笔
+  let painting = false;
+  function paint(e) {
+    const r = cv.getBoundingClientRect();
+    const x = Math.floor((e.clientX - r.left) / r.width * COLS), y = Math.floor((e.clientY - r.top) / r.height * ROWS);
+    if (x >= 0 && y >= 0 && x < COLS && y < ROWS) blob(x, y, 3);
+  }
+  cv.addEventListener('pointerdown', e => { e.preventDefault(); cv.setPointerCapture(e.pointerId); painting = true; paint(e); });
+  cv.addEventListener('pointermove', e => { if (painting) paint(e); });
+  addEventListener('pointerup', () => painting = false);
+
+  const box = document.getElementById('presets');
+  PRESETS.forEach((p, i) => {
+    const b = document.createElement('button');
+    b.className = 'btn' + (i === 0 ? ' on' : ''); b.textContent = p.name;
+    b.onclick = () => { preset = p; box.querySelectorAll('.btn').forEach(x => x.classList.remove('on')); b.classList.add('on'); };
+    box.appendChild(b);
+  });
+  document.getElementById('seed').onclick = seed;
+  document.getElementById('palette').onclick = () => { pal = (pal + 1) % PALETTES.length; };
+  document.getElementById('clear').onclick = clear;
+
+  clear(); seed();
+  const ITER = COLS > 200 ? 10 : 8;
+  function loop() {
+    for (let i = 0; i < ITER; i++) step();
+    draw();
+    requestAnimationFrame(loop);
+  }
+  requestAnimationFrame(loop);
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>生命游戏 · v made this</title>
+<meta name="description" content="画几个格子，看它们按四条规则自己活下去。">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🦠</text></svg>">
+<link rel="stylesheet" href="/shared.css">
+<style>
+  body { min-height: 100vh; display: flex; flex-direction: column; align-items: center; padding: 64px 14px 28px; gap: 14px; user-select: none; -webkit-user-select: none; }
+  .stage { width: min(1000px, 100%); touch-action: none; }
+  canvas { display: block; width: 100%; border: 3px solid var(--ink); border-radius: 16px; box-shadow: 5px 5px 0 var(--ink); background: var(--card); cursor: crosshair; }
+  .stats { font-weight: 800; font-size: 14px; font-variant-numeric: tabular-nums; }
+  label { font-size: 14px; font-weight: 700; display: flex; align-items: center; gap: 6px; }
+  details { max-width: 560px; font-size: 14px; line-height: 1.8; opacity: .75; }
+  summary { cursor: pointer; font-weight: 800; text-align: center; }
+</style>
+</head>
+<body>
+  <a class="back" href="/">← <span class="v">v</span> made this</a>
+  <h1 class="page-title">生命游戏 🦠</h1>
+  <div class="stats" id="stats"></div>
+  <div class="stage"><canvas id="cv"></canvas></div>
+  <div class="toolbar">
+    <button class="btn on" id="play">⏸ 暂停</button>
+    <button class="btn" id="step">单步</button>
+    <button class="btn" id="random">🎲 随机</button>
+    <button class="btn" id="gun">🔫 滑翔机枪</button>
+    <button class="btn" id="clear">清空</button>
+    <label>速度 <input type="range" id="speed" min="1" max="60" value="15"></label>
+  </div>
+  <p class="hint">在格子上点或拖着画 · <kbd>空格</kbd> 开始/暂停 · <kbd>N</kbd> 单步 · <kbd>C</kbd> 清空</p>
+  <details>
+    <summary>规则就四条</summary>
+    每个格子看身边 8 个邻居：<br>
+    ① 活格子邻居少于 2 个 → 孤单死掉；② 有 2～3 个 → 活下去；③ 超过 3 个 → 挤死；④ 空格子正好有 3 个邻居 → 长出一个新的。<br>
+    就这么简单，却能长出会飞的“滑翔机”、会不停发射滑翔机的“枪”，甚至能在里面搭出一台计算机。1970 年由数学家约翰·康威发明。
+  </details>
+
+<script>
+(() => {
+  const cv = document.getElementById('cv'), ctx = cv.getContext('2d');
+  const CELL = 10;
+  const stageW = Math.min(1000, window.innerWidth - 28) - 6;
+  const COLS = Math.max(30, Math.floor(stageW / CELL));
+  const ROWS = Math.max(30, Math.floor(Math.min(window.innerHeight * 0.6, 620) / CELL));
+  let grid = new Uint8Array(COLS * ROWS), next = new Uint8Array(COLS * ROWS);
+  let age = new Uint16Array(COLS * ROWS);
+  let running = true, gen = 0, acc = 0;
+
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  cv.width = COLS * CELL * dpr; cv.height = ROWS * CELL * dpr;
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+  const idx = (x, y) => ((y + ROWS) % ROWS) * COLS + ((x + COLS) % COLS); // 上下左右连通
+  function step() {
+    for (let y = 0; y < ROWS; y++) for (let x = 0; x < COLS; x++) {
+      let n = 0;
+      for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) if (dx || dy) n += grid[idx(x + dx, y + dy)];
+      const i = y * COLS + x, alive = grid[i];
+      next[i] = (alive && (n === 2 || n === 3)) || (!alive && n === 3) ? 1 : 0;
+      age[i] = next[i] ? (alive ? Math.min(age[i] + 1, 999) : 0) : 0;
+    }
+    [grid, next] = [next, grid];
+    gen++;
+  }
+
+  function randomize() {
+    for (let i = 0; i < grid.length; i++) { grid[i] = Math.random() < 0.22 ? 1 : 0; age[i] = 0; }
+    gen = 0;
+  }
+  function clear() { grid.fill(0); age.fill(0); gen = 0; }
+
+  // Gosper 滑翔机枪：第一个被发现能无限增长的图案
+  const GUN = ['........................O', '......................O.O', '............OO......OO............OO', '...........O...O....OO............OO',
+    'OO........O.....O...OO', 'OO........O...O.OO....O.O', '..........O.....O.......O', '...........O...O', '............OO'];
+  function placeGun() {
+    clear();
+    const ox = Math.max(1, Math.floor(COLS / 2 - 18)), oy = Math.max(1, Math.floor(ROWS / 4));
+    GUN.forEach((row, y) => [...row].forEach((c, x) => { if (c === 'O') grid[idx(ox + x, oy + y)] = 1; }));
+  }
+
+  const NEW = [255, 90, 54], OLD = [29, 27, 24];
+  function draw() {
+    ctx.fillStyle = '#fffaf0'; ctx.fillRect(0, 0, COLS * CELL, ROWS * CELL);
+    ctx.strokeStyle = 'rgba(29,27,24,.06)'; ctx.lineWidth = 1;
+    ctx.beginPath();
+    for (let x = 0; x <= COLS; x++) { ctx.moveTo(x * CELL + .5, 0); ctx.lineTo(x * CELL + .5, ROWS * CELL); }
+    for (let y = 0; y <= ROWS; y++) { ctx.moveTo(0, y * CELL + .5); ctx.lineTo(COLS * CELL, y * CELL + .5); }
+    ctx.stroke();
+    let pop = 0;
+    for (let i = 0; i < grid.length; i++) {
+      if (!grid[i]) continue;
+      pop++;
+      const k = Math.min(age[i] / 12, 1); // 新生的是橙色，活得越久颜色越深
+      ctx.fillStyle = `rgb(${NEW.map((c, j) => Math.round(c + (OLD[j] - c) * k)).join(',')})`;
+      ctx.fillRect((i % COLS) * CELL + 1, Math.floor(i / COLS) * CELL + 1, CELL - 1, CELL - 1);
+    }
+    document.getElementById('stats').textContent = `第 ${gen} 代 · 活着 ${pop} 个`;
+  }
+
+  // 画格子：按下时决定是“画”还是“擦”，拖动时保持一致
+  let painting = false, paintVal = 1;
+  function cellAt(e) {
+    const r = cv.getBoundingClientRect();
+    return [Math.floor((e.clientX - r.left) / r.width * COLS), Math.floor((e.clientY - r.top) / r.height * ROWS)];
+  }
+  cv.addEventListener('pointerdown', e => {
+    e.preventDefault(); cv.setPointerCapture(e.pointerId);
+    const [x, y] = cellAt(e); if (x < 0 || y < 0 || x >= COLS || y >= ROWS) return;
+    painting = true; paintVal = grid[y * COLS + x] ? 0 : 1;
+    grid[y * COLS + x] = paintVal; age[y * COLS + x] = 0;
+  });
+  cv.addEventListener('pointermove', e => {
+    if (!painting) return;
+    const [x, y] = cellAt(e); if (x < 0 || y < 0 || x >= COLS || y >= ROWS) return;
+    grid[y * COLS + x] = paintVal; age[y * COLS + x] = 0;
+  });
+  addEventListener('pointerup', () => painting = false);
+
+  const playBtn = document.getElementById('play');
+  function setRunning(v) { running = v; playBtn.textContent = v ? '⏸ 暂停' : '▶ 开始'; playBtn.classList.toggle('on', v); }
+  playBtn.onclick = () => setRunning(!running);
+  document.getElementById('step').onclick = () => { setRunning(false); step(); };
+  document.getElementById('random').onclick = randomize;
+  document.getElementById('clear').onclick = () => { clear(); setRunning(false); };
+  document.getElementById('gun').onclick = () => { placeGun(); setRunning(true); };
+  const speed = document.getElementById('speed');
+  addEventListener('keydown', e => {
+    if (e.code === 'Space') { e.preventDefault(); setRunning(!running); }
+    if (e.code === 'KeyN') { setRunning(false); step(); }
+    if (e.code === 'KeyC') { clear(); setRunning(false); }
+  });
+
+  randomize();
+  let last = performance.now();
+  function loop(now) {
+    const dt = Math.min(0.1, (now - last) / 1000); last = now;
+    if (running && !painting) {
+      acc += dt * Number(speed.value);
+      while (acc >= 1) { step(); acc -= 1; }
+    }
+    draw();
+    requestAnimationFrame(loop);
+  }
+  requestAnimationFrame(loop);
+})();
+</script>
+</body>
+</html>
