@@ -6,6 +6,19 @@
 <title>生命游戏 · v made this</title>
 <meta name="description" content="画几个格子，看它们按四条规则自己活下去。">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🦠</text></svg>">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="manifest" href="/manifest.webmanifest">
+<meta name="theme-color" content="#f6f1e7">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="生命游戏">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="v made this">
+<meta property="og:title" content="生命游戏 · v made this">
+<meta property="og:description" content="画几个格子，看它们按四条规则自己活下去。">
+<meta property="og:url" content="https://vmadethis.com/life/">
+<meta property="og:image" content="https://vmadethis.com/og.png">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="stylesheet" href="/shared.css">
 <style>
   body { min-height: 100vh; display: flex; flex-direction: column; align-items: center; padding: 64px 14px 28px; gap: 14px; user-select: none; -webkit-user-select: none; }
@@ -30,7 +43,7 @@
     <button class="btn" id="clear">清空</button>
     <label>速度 <input type="range" id="speed" min="1" max="60" value="15"></label>
   </div>
-  <p class="hint">在格子上点或拖着画 · <kbd>空格</kbd> 开始/暂停 · <kbd>N</kbd> 单步 · <kbd>C</kbd> 清空</p>
+  <p class="hint">在格子上点或拖着画<span class="kbd-only"> · <kbd>空格</kbd> 开始/暂停 · <kbd>N</kbd> 单步 · <kbd>C</kbd> 清空</span></p>
   <details>
     <summary>规则就四条</summary>
     每个格子看身边 8 个邻居：<br>

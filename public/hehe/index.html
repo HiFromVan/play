@@ -6,6 +6,19 @@
 <title>合合 · v made this</title>
 <meta name="description" content="滑动合并的小游戏，有数字、斐波那契、交通工具进化、生物进化等多种玩法。">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🧩</text></svg>">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="manifest" href="/manifest.webmanifest">
+<meta name="theme-color" content="#f6f1e7">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="合合">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="v made this">
+<meta property="og:title" content="合合 · v made this">
+<meta property="og:description" content="滑动合并的小游戏，有数字、斐波那契、交通工具进化、生物进化等多种玩法。">
+<meta property="og:url" content="https://vmadethis.com/hehe/">
+<meta property="og:image" content="https://vmadethis.com/og.png">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="stylesheet" href="/shared.css">
 <style>
   body { min-height: 100vh; display: flex; flex-direction: column; align-items: center; padding: 64px 14px 28px; gap: 14px; user-select: none; -webkit-user-select: none; overscroll-behavior: none; }
@@ -35,6 +48,12 @@
   .overlay h2 { font-size: 34px; font-weight: 900; }
   .goal { font-size: 13px; opacity: .7; text-align: center; min-height: 1.4em; }
   .chain { font-size: 18px; letter-spacing: 2px; }
+  @media (max-width: 520px) {
+    body { padding-top: 54px; gap: 10px; }
+    .bar { gap: 7px; }
+    .score b { font-size: 17px; }
+    .chain { font-size: 15px; letter-spacing: 1px; }
+  }
 </style>
 </head>
 <body>
@@ -56,7 +75,7 @@
       <div class="toolbar"><button class="btn" id="ov-continue">接着玩</button><button class="btn on" id="ov-restart">再来一局</button></div>
     </div>
   </div>
-  <p class="hint"><kbd>←↑→↓</kbd> / <kbd>WASD</kbd> / 手机上滑动 · 两块一样的撞在一起就合成下一级 · <kbd>Z</kbd> 撤销一步</p>
+  <p class="hint"><span class="kbd-only"><kbd>←↑→↓</kbd> / <kbd>WASD</kbd> / </span>在棋盘上滑动 · 两块一样的撞在一起就合成下一级<span class="kbd-only"> · <kbd>Z</kbd> 撤销一步</span></p>
 
 <script>
 (() => {

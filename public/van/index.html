@@ -5,6 +5,19 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
 <title>小面包车 · v made this</title>
 <meta name="description" content="开着印了 v 的小面包车一直跑，跳过路障，别撞鸟。">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="manifest" href="/manifest.webmanifest">
+<meta name="theme-color" content="#f6f1e7">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="小面包车">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="v made this">
+<meta property="og:title" content="小面包车 · v made this">
+<meta property="og:description" content="开着印了 v 的小面包车一直跑，跳过路障，别撞鸟。">
+<meta property="og:url" content="https://vmadethis.com/van/">
+<meta property="og:image" content="https://vmadethis.com/og.png">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="stylesheet" href="/shared.css">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🚐</text></svg>">
 <style>
@@ -26,6 +39,7 @@
   .hint { font-size: 13px; opacity: .55; text-align: center; line-height: 1.7; }
   kbd { font-family: inherit; border: 1.5px solid currentColor; border-radius: 5px; padding: 0 5px; font-size: 12px; }
   footer { font-size: 12px; opacity: .4; margin-top: 8px; }
+  @media (max-width: 520px) { body { justify-content: flex-start; padding-top: 64px; } }
 </style>
 </head>
 <body>
@@ -36,7 +50,7 @@
   <div class="stage"><canvas id="game"></canvas></div>
 
   <p class="hint">
-    <kbd>空格</kbd> / <kbd>↑</kbd> / 点屏幕 = 跳 · 按住跳得更高<br>
+    <span class="kbd-only"><kbd>空格</kbd> / <kbd>↑</kbd> / </span>点屏幕 = 跳 · 按住跳得更高<br>
     小心天上的鸟：别跳起来撞上去
   </p>
 
@@ -50,6 +64,7 @@
   const H = 300, GROUND = 250;
   const G = 2600, JUMP = 900, CUT = 380;   // 重力、起跳速度、松手后的上升速度上限
   const BEST_KEY = 'vmadethis-van-best';
+  const TOUCH = matchMedia('(hover: none) and (pointer: coarse)').matches;
 
   function resize() {
     const want = window.innerWidth < 640 ? 600 : 900;
@@ -331,14 +346,14 @@
 
     if (state === 'ready') {
       ctx.fillStyle = 'rgba(246,241,231,.72)'; ctx.fillRect(0, 0, W, H);
-      text('按空格 / 点一下 开车', W / 2, H / 2 - 18, 30);
+      text(TOUCH ? '点一下 开车' : '按空格 / 点一下 开车', W / 2, H / 2 - 18, 30);
       text('跳过路障，能跑多远跑多远', W / 2, H / 2 + 22, 16, '#1d1b18', 'center', 600);
     } else if (state === 'over') {
       ctx.fillStyle = 'rgba(29,27,24,.55)'; ctx.fillRect(0, 0, W, H);
       text('v 撞了 💥', W / 2, H / 2 - 46, 38, '#fff');
       text(`这次 ${lastScore}  ·  最高 ${best}`, W / 2, H / 2 + 2, 20, '#fff', 'center', 700);
       if (newBest) text('新纪录！', W / 2, H / 2 + 34, 18, '#ffd23f');
-      if (performance.now() - overAt > 450) text('点一下 / 空格 再来', W / 2, H / 2 + 68, 16, 'rgba(255,255,255,.8)', 'center', 600);
+      if (performance.now() - overAt > 450) text(TOUCH ? '点一下 再来' : '点一下 / 空格 再来', W / 2, H / 2 + 68, 16, 'rgba(255,255,255,.8)', 'center', 600);
     }
   }
 

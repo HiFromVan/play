@@ -6,6 +6,19 @@
 <title>引力高尔夫 · v made this</title>
 <meta name="description" content="每天一关的太空高尔夫：借行星的引力把球甩进洞，看看你几杆。">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>⛳</text></svg>">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="manifest" href="/manifest.webmanifest">
+<meta name="theme-color" content="#f6f1e7">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="引力高尔夫">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="v made this">
+<meta property="og:title" content="引力高尔夫 · v made this">
+<meta property="og:description" content="每天一关的太空高尔夫：借行星的引力把球甩进洞，看看你几杆。">
+<meta property="og:url" content="https://vmadethis.com/golf/">
+<meta property="og:image" content="https://vmadethis.com/og.png">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="stylesheet" href="/shared.css">
 <style>
   body { min-height: 100vh; display: flex; flex-direction: column; align-items: center; padding: 64px 14px 28px; gap: 12px; user-select: none; -webkit-user-select: none; }
@@ -27,6 +40,15 @@
   .result pre { font: inherit; font-size: 18px; line-height: 1.6; background: rgba(255,255,255,.08); border-radius: 10px; padding: 10px 16px; }
   .result .btn { color: var(--ink); }
   .result small { opacity: .7; font-size: 13px; }
+  @media (max-width: 520px) {
+    body { padding-top: 54px; gap: 9px; }
+    .stage { width: calc(100% + 16px); margin: 0 -8px; }
+    canvas { border-width: 2px; border-radius: 12px; box-shadow: 3px 3px 0 var(--ink); }
+    .score b { font-size: 17px; }
+    .msg { font-size: 13px; min-width: 100%; order: -1; }
+    .result h2 { font-size: 28px; }
+    .result pre { font-size: 14px; }
+  }
 </style>
 </head>
 <body>

@@ -26,3 +26,18 @@ a { color: inherit; }
 .page-title { font-size: clamp(30px, 6vw, 52px); font-weight: 900; letter-spacing: -0.03em; line-height: 1.1; }
 .hint { font-size: 13px; opacity: .55; text-align: center; line-height: 1.7; }
 kbd { font-family: inherit; border: 1.5px solid currentColor; border-radius: 5px; padding: 0 5px; font-size: 12px; }
+
+/* ---------- 手机端 ---------- */
+html { -webkit-text-size-adjust: 100%; touch-action: manipulation; } /* 防止双击放大 */
+canvas { -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; } /* 长按不弹系统菜单 */
+.touch-only { display: none; }
+@media (hover: none) and (pointer: coarse) {
+  .kbd-only { display: none !important; }   /* 手机上没有键盘，隐藏按键提示 */
+  .touch-only { display: inline; }
+}
+@media (max-width: 520px) {
+  .back { top: 10px; left: 10px; font-size: 13px; padding: 5px 12px; box-shadow: 2px 2px 0 var(--ink); }
+  .page-title { font-size: 30px; }
+  .btn { font-size: 13px; padding: 6px 11px; border-radius: 10px; box-shadow: 2px 2px 0 var(--ink); }
+  .hint { font-size: 12px; }
+}

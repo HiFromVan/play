@@ -5,11 +5,26 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>v made this</title>
 <meta name="description" content="v 做的奇奇怪怪的东西：小游戏、小玩具，什么都往里放。">
-<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🚐</text></svg>">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="manifest" href="/manifest.webmanifest">
+<meta name="theme-color" content="#f6f1e7">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="v made this">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="v made this">
+<meta property="og:title" content="v made this">
+<meta property="og:description" content="v 做的奇奇怪怪的东西：小游戏、小玩具，什么都往里放。">
+<meta property="og:url" content="https://vmadethis.com/">
+<meta property="og:image" content="https://vmadethis.com/og.png">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="stylesheet" href="/shared.css">
 <style>
   body { min-height: 100vh; display: flex; flex-direction: column; align-items: center; padding: 56px 18px 40px; }
   header { text-align: center; margin-bottom: 36px; }
+  .logo { display: block; margin: 0 auto 14px; width: 76px; height: 76px; filter: drop-shadow(4px 4px 0 var(--ink)); transform: rotate(-6deg); }
   h1 { font-size: clamp(52px, 12vw, 112px); line-height: .95; letter-spacing: -0.05em; font-weight: 900; }
   h1 .v { color: var(--accent); display: inline-block; transition: transform .3s; }
   h1:hover .v { transform: rotate(-12deg) scale(1.1); }
@@ -33,11 +48,24 @@
   .tag.game { background: #ffd23f; }
   .tag.toy { background: #9fd8ff; }
   .tag.other { background: #c7f0b0; }
+  @media (max-width: 520px) {
+    body { padding: 40px 12px 32px; }
+    header { margin-bottom: 24px; }
+    .sub { font-size: 14px; }
+    .filters { margin-bottom: 18px; gap: 8px; }
+    .grid { grid-template-columns: 1fr 1fr; gap: 12px; }
+    .card { padding: 14px 12px 12px; border-radius: 14px; box-shadow: 3px 3px 0 var(--ink); gap: 5px; }
+    .icon { font-size: 32px; }
+    .name { font-size: 16px; }
+    .desc { font-size: 12px; line-height: 1.45; }
+    .tag { top: 10px; right: 10px; font-size: 10px; padding: 0 6px; }
+  }
   footer { margin-top: 48px; font-size: 12px; opacity: .45; text-align: center; line-height: 1.8; }
 </style>
 </head>
 <body>
   <header>
+    <img class="logo" src="/favicon.svg" alt="" width="76" height="76">
     <h1><span class="v">v</span> made this</h1>
     <p class="sub">v 做的奇奇怪怪的东西。什么都往里放。</p>
   </header>

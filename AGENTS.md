@@ -7,6 +7,8 @@
 - 全程简体中文；页面文案也用中文。
 - 网站文件只放 `public/`。每个东西一个目录，自带 `index.html`，不依赖构建工具，打开就能跑；共用样式只放 `shared.css`。
 - 新加一个东西：建目录 → 页面左上角放 `<a class="back" href="/">` 返回按钮 → 在根目录 `index.html` 的 `ITEMS` 里加一行（type 用 game / toy / other）。
+- 每个页面 `<head>` 都要有：apple-touch-icon、manifest、theme-color、apple-mobile-web-app-title（= 主屏幕上显示的名字）、og:* 分享信息（照抄已有页面）；`</body>` 前引用 `/t.js`。
+- 手机端：键盘提示包在 `<span class="kbd-only">` 里（触屏设备自动隐藏）；用 iPhone 尺寸检查不横向溢出。
 - 风格：米白底 `#f6f1e7`、墨黑 `#1d1b18`、橙红 `#ff5a36`，粗黑描边加硬阴影。
 - 要同时能用鼠标、键盘、手机触屏玩。
 
@@ -20,7 +22,10 @@ vmadethis/
 └── public/            网站本体：这里的所有文件都会公开
     ├── index.html     首页：所有东西的卡片入口
     ├── t.js           访问统计脚本：每个页面都要引用 <script src="/t.js" defer></script>
-    ├── shared.css     共用样式
+    ├── shared.css     共用样式（含手机端规则）
+    ├── icon.svg / favicon.svg / icon-maskable.svg   Logo 源文件（橙底 + 米白描黑的 v + 小星星）
+    ├── *.png          由 Logo 渲染的图标：apple-touch-icon(180)、icon-192/512、icon-maskable-512、favicon-32；og.png 是分享预览图
+    ├── manifest.webmanifest   添加到主屏幕用的应用清单
     ├── golf/          引力高尔夫：每日一关（按北京时间日期生成，第 1 关 = 2026-12-04），生成时验证存在一杆进洞解
     ├── hehe/          合合：滑动合并游戏（经典 / 斐波那契 / 交通进化 / 生物进化 / 3×3 / 6×6）
     ├── guestbook/     留言板（便利贴墙，数据在 D1）
