@@ -1,6 +1,7 @@
 {
   "$schema": "node_modules/wrangler/config-schema.json",
   "name": "vmadethis",
+  "main": "src/worker.js",
   "compatibility_date": "2026-11-29",
   "observability": {
     "enabled": true
@@ -8,7 +9,17 @@
   "routes": [
     { "pattern": "vmadethis.com", "custom_domain": true }
   ],
+  // 静态页面在 public/；只有 /api/* 交给 src/worker.js
   "assets": {
-    "directory": "./public"
-  }
+    "directory": "./public",
+    "binding": "ASSETS",
+    "run_worker_first": ["/api/*"]
+  },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "vmadethis",
+      "database_id": "待创建：npx wrangler d1 create vmadethis 后填入"
+    }
+  ]
 }

@@ -1,0 +1,280 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>合合 · v made this</title>
+<meta name="description" content="滑动合并的小游戏，有数字、斐波那契、交通工具进化、生物进化等多种玩法。">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🧩</text></svg>">
+<link rel="stylesheet" href="/shared.css">
+<style>
+  body { min-height: 100vh; display: flex; flex-direction: column; align-items: center; padding: 64px 14px 28px; gap: 14px; user-select: none; -webkit-user-select: none; overscroll-behavior: none; }
+  .modes { max-width: 640px; }
+  .modes .btn { font-size: 13px; padding: 6px 11px; }
+  .bar { width: min(460px, 100%); display: flex; gap: 10px; align-items: stretch; }
+  .score { flex: 1; background: var(--card); border: 2.5px solid var(--ink); border-radius: 12px; padding: 4px 10px; text-align: center; box-shadow: 3px 3px 0 var(--ink); }
+  .score small { display: block; font-size: 11px; opacity: .6; font-weight: 700; }
+  .score b { font-size: 20px; font-variant-numeric: tabular-nums; }
+  .board-wrap { width: min(460px, 100%); position: relative; touch-action: none; }
+  .board { position: relative; width: 100%; aspect-ratio: 1; background: var(--ink); border-radius: 18px; box-shadow: 6px 6px 0 rgba(29,27,24,.35); }
+  .cell, .tile { position: absolute; border-radius: 10px; }
+  .cell { background: rgba(255,255,255,.08); }
+  .tile {
+    display: flex; align-items: center; justify-content: center; font-weight: 900; line-height: 1;
+    border: 2.5px solid var(--ink); transition: left .11s ease-out, top .11s ease-out;
+  }
+  .tile.new { animation: appear .16s ease-out; }
+  .tile.pop { animation: pop .18s ease-out; }
+  @keyframes appear { from { transform: scale(0); } to { transform: scale(1); } }
+  @keyframes pop { 0% { transform: scale(1); } 50% { transform: scale(1.18); } 100% { transform: scale(1); } }
+  .overlay {
+    position: absolute; inset: 0; border-radius: 18px; display: none; flex-direction: column; gap: 12px;
+    align-items: center; justify-content: center; background: rgba(246,241,231,.86); text-align: center; padding: 20px;
+  }
+  .overlay.show { display: flex; }
+  .overlay h2 { font-size: 34px; font-weight: 900; }
+  .goal { font-size: 13px; opacity: .7; text-align: center; min-height: 1.4em; }
+  .chain { font-size: 18px; letter-spacing: 2px; }
+</style>
+</head>
+<body>
+  <a class="back" href="/">← <span class="v">v</span> made this</a>
+  <h1 class="page-title">合合 🧩</h1>
+  <div class="toolbar modes" id="modes"></div>
+  <div class="goal" id="goal"></div>
+  <div class="bar">
+    <div class="score"><small>分数</small><b id="score">0</b></div>
+    <div class="score"><small>最高</small><b id="best">0</b></div>
+    <button class="btn" id="undo">↶ 撤销</button>
+    <button class="btn" id="restart">重来</button>
+  </div>
+  <div class="board-wrap" id="wrap">
+    <div class="board" id="board"></div>
+    <div class="overlay" id="overlay">
+      <h2 id="ov-title"></h2>
+      <div id="ov-text"></div>
+      <div class="toolbar"><button class="btn" id="ov-continue">接着玩</button><button class="btn on" id="ov-restart">再来一局</button></div>
+    </div>
+  </div>
+  <p class="hint"><kbd>←↑→↓</kbd> / <kbd>WASD</kbd> / 手机上滑动 · 两块一样的撞在一起就合成下一级 · <kbd>Z</kbd> 撤销一步</p>
+
+<script>
+(() => {
+  // ---------- 玩法 ----------
+  const pow2 = l => 2 ** (l + 1);
+  const FIB = [1, 2, 3, 5, 8, 13, 21, 34, 55, 89, 144, 233, 377, 610, 987, 1597, 2584, 4181];
+  const NUM_COLORS = ['#fffaf0', '#ffe9b8', '#ffd23f', '#ffb347', '#ff8a3d', '#ff5a36', '#ff3d6e', '#d94ad9', '#9b6bff', '#4a7dff', '#2bb5c9', '#3fc77a', '#1d1b18'];
+  const color = l => NUM_COLORS[Math.min(l, NUM_COLORS.length - 1)];
+  const textColor = l => (l >= 5 ? '#fff' : '#1d1b18');
+
+  const VEHICLES = ['🛴', '🚲', '🛵', '🏍️', '🚗', '🚐', '🚌', '🚚', '🚂', '🚁', '✈️', '🚀', '🛸'];
+  const LIFE = ['🦠', '🪱', '🐟', '🐸', '🦎', '🐭', '🐒', '🦍', '🧍', '🧑‍💻', '🤖', '👾', '👽'];
+
+  const same = (a, b) => a === b;
+  const MODES = {
+    classic: { name: '经典', n: 4, label: l => pow2(l), score: pow2, canMerge: same, merge: a => a + 1, spawn: () => (Math.random() < 0.9 ? 0 : 1), goal: 10, goalText: '合出 2048 就算通关' },
+    fib: {
+      name: '斐波那契', n: 4, label: l => FIB[l], score: l => FIB[l],
+      canMerge: (a, b) => Math.abs(a - b) === 1 || (a === 0 && b === 0), merge: (a, b) => Math.max(a, b) + 1,
+      spawn: () => (Math.random() < 0.85 ? 0 : 1), goal: 15, goalText: '只有相邻的两个斐波那契数能合并：1+1=2，2+3=5，3+5=8…… 目标 1597',
+    },
+    vehicle: { name: '交通进化', n: 4, emoji: VEHICLES, label: l => VEHICLES[Math.min(l, VEHICLES.length - 1)], score: pow2, canMerge: same, merge: a => a + 1, spawn: () => (Math.random() < 0.9 ? 0 : 1), goal: 11, goalText: VEHICLES.join(' → ') },
+    life: { name: '生物进化', n: 4, emoji: LIFE, label: l => LIFE[Math.min(l, LIFE.length - 1)], score: pow2, canMerge: same, merge: a => a + 1, spawn: () => (Math.random() < 0.9 ? 0 : 1), goal: 12, goalText: LIFE.join(' → ') },
+    hell: { name: '3×3 地狱', n: 3, label: l => pow2(l), score: pow2, canMerge: same, merge: a => a + 1, spawn: () => (Math.random() < 0.9 ? 0 : 1), goal: 7, goalText: '只有 9 个格子，合出 256 就很厉害了' },
+    chill: { name: '6×6 养老', n: 6, label: l => pow2(l), score: pow2, canMerge: same, merge: a => a + 1, spawn: () => (Math.random() < 0.9 ? 0 : 1), goal: 12, goalText: '格子多，慢慢玩，目标 8192' },
+  };
+
+  // ---------- 状态 ----------
+  const board = document.getElementById('board');
+  let modeKey = localStorage.getItem('hehe-mode') || 'classic';
+  if (!MODES[modeKey]) modeKey = 'classic';
+  let M, n, tiles, score, nextId, won, over, history, keepGoing;
+  const els = new Map();
+
+  const bestKey = () => `hehe-best-${modeKey}`;
+  const saveKey = () => `hehe-save-${modeKey}`;
+
+  function newGame() {
+    M = MODES[modeKey]; n = M.n; tiles = []; score = 0; nextId = 1; won = false; over = false; keepGoing = false; history = [];
+    spawn(); spawn();
+    buildBoard(); render(); save();
+  }
+
+  function load() {
+    M = MODES[modeKey]; n = M.n;
+    try {
+      const s = JSON.parse(localStorage.getItem(saveKey()));
+      if (s && s.tiles && s.tiles.length) {
+        tiles = s.tiles.map(t => ({ id: t.id, l: t.l, x: t.x, y: t.y }));
+        score = s.score; nextId = s.nextId; won = s.won; keepGoing = s.keepGoing; over = false; history = [];
+        buildBoard(); render(); return;
+      }
+    } catch (e) { /* 存档坏了就开新局 */ }
+    newGame();
+  }
+
+  function save() {
+    localStorage.setItem(saveKey(), JSON.stringify({ tiles: tiles.filter(t => !t.dying).map(({ id, l, x, y }) => ({ id, l, x, y })), score, nextId, won, keepGoing }));
+  }
+
+  function spawn() {
+    const empty = [];
+    for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) if (!tiles.some(t => !t.dying && t.x === x && t.y === y)) empty.push([x, y]);
+    if (!empty.length) return;
+    const [x, y] = empty[Math.random() * empty.length | 0];
+    tiles.push({ id: nextId++, l: M.spawn(), x, y, isNew: true });
+  }
+
+  // ---------- 移动 ----------
+  function lineCells(dir, i) {
+    const out = [];
+    for (let k = 0; k < n; k++) {
+      if (dir === 'left') out.push([k, i]);
+      if (dir === 'right') out.push([n - 1 - k, i]);
+      if (dir === 'up') out.push([i, k]);
+      if (dir === 'down') out.push([i, n - 1 - k]);
+    }
+    return out;
+  }
+
+  function move(dir) {
+    if (over) return;
+    tiles = tiles.filter(t => !t.dying);
+    const snapshot = { tiles: tiles.map(({ id, l, x, y }) => ({ id, l, x, y })), score, nextId, won };
+    for (const t of tiles) { t.merged = false; t.pop = false; t.isNew = false; }
+    const at = (x, y) => tiles.find(t => !t.dying && t.x === x && t.y === y);
+    let moved = false;
+
+    for (let i = 0; i < n; i++) {
+      const cells = lineCells(dir, i);
+      const line = cells.map(([x, y]) => at(x, y)).filter(Boolean);
+      let target = 0, last = null;
+      for (const t of line) {
+        if (last && !last.merged && M.canMerge(last.l, t.l)) {
+          t.x = last.x; t.y = last.y; t.dying = true;
+          last.l = M.merge(last.l, t.l); last.merged = true; last.pop = true;
+          score += M.score(last.l);
+          moved = true;
+        } else {
+          const [tx, ty] = cells[target++];
+          if (tx !== t.x || ty !== t.y) moved = true;
+          t.x = tx; t.y = ty; last = t;
+        }
+      }
+    }
+    if (!moved) return;
+    history.push(snapshot); if (history.length > 20) history.shift();
+    spawn();
+    if (!won && tiles.some(t => !t.dying && t.l >= M.goal)) won = true;
+    over = !canMove();
+    render(); save();
+  }
+
+  function canMove() {
+    const live = tiles.filter(t => !t.dying);
+    if (live.length < n * n) return true;
+    const at = (x, y) => live.find(t => t.x === x && t.y === y);
+    for (const t of live) {
+      const r = at(t.x + 1, t.y), d = at(t.x, t.y + 1);
+      if ((r && M.canMerge(t.l, r.l)) || (d && M.canMerge(t.l, d.l))) return true;
+    }
+    return false;
+  }
+
+  function undo() {
+    const s = history.pop(); if (!s) return;
+    tiles = s.tiles.map(t => ({ ...t })); score = s.score; nextId = s.nextId; won = s.won; over = false;
+    for (const [, el] of els) el.remove(); els.clear();
+    render(); save();
+  }
+
+  // ---------- 绘制 ----------
+  let GAP = 10, CELL = 0;
+  function buildBoard() {
+    board.querySelectorAll('.cell').forEach(c => c.remove());
+    for (const [, el] of els) el.remove(); els.clear();
+    measure();
+    for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) {
+      const c = document.createElement('div'); c.className = 'cell';
+      Object.assign(c.style, pos(x, y)); board.appendChild(c);
+    }
+  }
+  function measure() {
+    const w = board.clientWidth;
+    GAP = n >= 6 ? 7 : 10;
+    CELL = (w - GAP * (n + 1)) / n;
+  }
+  const pos = (x, y) => ({ left: `${GAP + x * (CELL + GAP)}px`, top: `${GAP + y * (CELL + GAP)}px`, width: `${CELL}px`, height: `${CELL}px` });
+
+  function render() {
+    const live = new Set();
+    for (const t of tiles) {
+      live.add(t.id);
+      let el = els.get(t.id);
+      if (!el) { el = document.createElement('div'); el.className = 'tile'; board.appendChild(el); els.set(t.id, el); if (t.isNew) el.classList.add('new'); }
+      Object.assign(el.style, pos(t.x, t.y));
+      const label = String(M.label(t.l));
+      el.textContent = label;
+      el.style.background = color(t.l);
+      el.style.color = M.emoji ? '#1d1b18' : textColor(t.l);
+      const len = M.emoji ? 1.3 : label.length;
+      el.style.fontSize = `${CELL * (M.emoji ? 0.56 : len <= 2 ? 0.46 : len === 3 ? 0.38 : len === 4 ? 0.3 : 0.24)}px`;
+      el.style.zIndex = t.dying ? 1 : 2;
+      if (t.pop) { el.classList.remove('pop'); void el.offsetWidth; el.classList.add('pop'); }
+      if (t.dying) setTimeout(() => { el.remove(); els.delete(t.id); }, 120);
+    }
+    for (const [id, el] of els) if (!live.has(id)) { el.remove(); els.delete(id); }
+
+    document.getElementById('score').textContent = score;
+    const best = Math.max(score, Number(localStorage.getItem(bestKey())) || 0);
+    localStorage.setItem(bestKey(), best);
+    document.getElementById('best').textContent = best;
+    document.getElementById('goal').innerHTML = M.emoji ? `<span class="chain">${M.goalText}</span>` : M.goalText;
+
+    const ov = document.getElementById('overlay');
+    const showWin = won && !keepGoing && !over;
+    ov.classList.toggle('show', over || showWin);
+    document.getElementById('ov-continue').style.display = showWin ? '' : 'none';
+    if (over) { document.getElementById('ov-title').textContent = '动不了了 🫠'; document.getElementById('ov-text').textContent = `这局 ${score} 分。可以撤销一步再试试。`; }
+    else if (showWin) { document.getElementById('ov-title').textContent = '通关 🎉'; document.getElementById('ov-text').textContent = `合出了 ${M.label(M.goal)}！还能继续往上合。`; }
+  }
+
+  // ---------- 模式切换 ----------
+  const modesEl = document.getElementById('modes');
+  for (const [k, m] of Object.entries(MODES)) {
+    const b = document.createElement('button');
+    b.className = 'btn' + (k === modeKey ? ' on' : ''); b.textContent = m.name;
+    b.onclick = () => {
+      save(); modeKey = k; localStorage.setItem('hehe-mode', k);
+      modesEl.querySelectorAll('.btn').forEach(x => x.classList.remove('on')); b.classList.add('on');
+      load();
+    };
+    modesEl.appendChild(b);
+  }
+
+  // ---------- 输入 ----------
+  const KEYS = { ArrowLeft: 'left', ArrowRight: 'right', ArrowUp: 'up', ArrowDown: 'down', KeyA: 'left', KeyD: 'right', KeyW: 'up', KeyS: 'down' };
+  addEventListener('keydown', e => {
+    if (KEYS[e.code]) { e.preventDefault(); move(KEYS[e.code]); }
+    if (e.code === 'KeyZ') undo();
+  });
+  let start = null;
+  const wrap = document.getElementById('wrap');
+  wrap.addEventListener('pointerdown', e => { if (e.target.closest('button')) return; start = { x: e.clientX, y: e.clientY }; });
+  addEventListener('pointerup', e => {
+    if (!start) return;
+    const dx = e.clientX - start.x, dy = e.clientY - start.y; start = null;
+    if (Math.max(Math.abs(dx), Math.abs(dy)) < 24) return;
+    move(Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? 'right' : 'left') : (dy > 0 ? 'down' : 'up'));
+  });
+  document.getElementById('undo').onclick = undo;
+  document.getElementById('restart').onclick = newGame;
+  document.getElementById('ov-restart').onclick = newGame;
+  document.getElementById('ov-continue').onclick = () => { keepGoing = true; save(); render(); };
+  addEventListener('resize', () => { const keep = tiles; buildBoard(); tiles = keep; render(); });
+
+  load();
+})();
+</script>
+</body>
+</html>
