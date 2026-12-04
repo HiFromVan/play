@@ -14,10 +14,12 @@
 ```
 vmadethis/
 ├── wrangler.jsonc     Cloudflare 部署配置（静态文件只上传 public/）
-├── src/worker.js      后端：只处理 /api/*（目前是留言板接口）
+├── src/worker.js      后端：留言板接口、访问统计 /api/t、后台 /admin 和 /api/admin/*、每日清理
+├── src/admin.html     后台页面（打包进 Worker，不放 public/，必须过门禁才返回）
 ├── schema.sql         D1 数据库表结构
 └── public/            网站本体：这里的所有文件都会公开
     ├── index.html     首页：所有东西的卡片入口
+    ├── t.js           访问统计脚本：每个页面都要引用 <script src="/t.js" defer></script>
     ├── shared.css     共用样式
     ├── hehe/          合合：滑动合并游戏（经典 / 斐波那契 / 交通进化 / 生物进化 / 3×3 / 6×6）
     ├── guestbook/     留言板（便利贴墙，数据在 D1）
@@ -28,11 +30,16 @@ vmadethis/
 ```
 
 ## 留言板
-- 接口只有 `GET /api/messages`、`POST /api/messages`。**故意不做删除接口和管理页面**，网站上不留管理入口。
-- 删留言：Cloudflare 后台 → D1 → vmadethis → messages 表里删行；或
-  `npx wrangler d1 execute vmadethis --remote --command "DELETE FROM messages WHERE id = <id>"`。
+- 公开接口只有 `GET /api/messages`、`POST /api/messages`；删留言在后台里做。
 - 防刷：同一 IP 30 秒一条、一天 20 条；只存加盐后的 IP 哈希；隐藏字段 `website` 拦机器人。
 - 页面上一律用 textContent 渲染留言，不能改成 innerHTML。
+
+## 后台与统计
+- 后台 `vmadethis.com/admin`：Cloudflare Access 邮箱验证码登录；Worker 再校验 Access 的 JWT（签名、iss、aud、exp）。
+  `ACCESS_TEAM_DOMAIN` / `ACCESS_AUD` 为空时后台一律 403（宁可打不开，不能敞开）。
+- 统计表 `events` 存完整 IP（用户决定），30 天后由 cron 自动删除；首页和留言板有隐私说明，改保留期要同步改文案。
+- 新页面记得引用 `/t.js`；游戏里有意义的事件用 `window.vtrack('名字')` 记录。
+- 本地调试后台：`.dev.vars` 里 `DEV_ADMIN=1`（已 gitignore，线上绝不能设置）。
 
 ## 命令
 - 本地预览（含留言板接口和本地数据库）：

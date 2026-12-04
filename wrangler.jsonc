@@ -9,11 +9,25 @@
   "routes": [
     { "pattern": "vmadethis.com", "custom_domain": true }
   ],
-  // 静态页面在 public/；只有 /api/* 交给 src/worker.js
+  // 静态页面在 public/；/api/* 和 /admin 交给 src/worker.js
   "assets": {
     "directory": "./public",
     "binding": "ASSETS",
-    "run_worker_first": ["/api/*"]
+    "run_worker_first": ["/api/*", "/admin", "/admin/"]
+  },
+  // src/admin.html 作为文本打包进 Worker（后台页面不放在 public/，必须过门禁）
+  "rules": [
+    { "type": "Text", "globs": ["**/*.html"], "fallthrough": true }
+  ],
+  // 每天北京时间 11:00（UTC 03:00）删除 30 天前的访问记录
+  "triggers": {
+    "crons": ["0 3 * * *"]
+  },
+  "vars": {
+    // Cloudflare Access 配好后填：团队域名（如 xxx.cloudflareaccess.com）和应用的 AUD 标签。
+    // 留空时后台一律拒绝访问。
+    "ACCESS_TEAM_DOMAIN": "",
+    "ACCESS_AUD": ""
   },
   "d1_databases": [
     {

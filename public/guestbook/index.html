@@ -39,6 +39,7 @@
   .note .meta b { opacity: 1; }
   .note.fresh { animation: drop .35s ease-out; }
   @keyframes drop { from { transform: translateY(-20px) rotate(-6deg); opacity: 0; } }
+  .privacy { font-size: 12px; opacity: .45; text-align: center; }
   .empty { opacity: .5; text-align: center; padding: 20px; }
 </style>
 </head>
@@ -63,6 +64,7 @@
 
   <div class="wall" id="wall"></div>
   <button class="btn" id="more" style="display:none">再看看更早的</button>
+  <p class="privacy">本站会记录访问日志（含 IP、大致地区、设备），只用于统计和防刷，30 天后自动删除。</p>
 
 <script>
 (() => {
@@ -153,5 +155,6 @@
   load();
 })();
 </script>
+<script src="/t.js" defer></script>
 </body>
 </html>

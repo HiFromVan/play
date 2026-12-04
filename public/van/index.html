@@ -130,6 +130,7 @@
   function crash() {
     state = 'over'; overAt = performance.now(); shake = 0.35;
     lastScore = Math.floor(dist / 10);
+    window.vtrack && window.vtrack(`撞了（${lastScore < 100 ? '<100' : lastScore < 500 ? '100-499' : lastScore < 1000 ? '500-999' : '1000+'} 分）`);
     if (lastScore > best) { best = lastScore; newBest = true; localStorage.setItem(BEST_KEY, String(best)); }
     dust(18, van.x + van.w, van.y - 20, '#ff5a36', 1.6);
     dust(12, van.x + van.w, van.y - 10, '#1d1b18', 1.2);
@@ -352,5 +353,6 @@
   requestAnimationFrame(loop);
 })();
 </script>
+<script src="/t.js" defer></script>
 </body>
 </html>
