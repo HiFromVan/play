@@ -28,7 +28,9 @@ vmadethis/
 ```
 
 ## 留言板
-- 接口：`GET /api/messages`、`POST /api/messages`、`DELETE /api/messages/<id>`（要 `Authorization: Bearer <ADMIN_TOKEN>`）。
+- 接口只有 `GET /api/messages`、`POST /api/messages`。**故意不做删除接口和管理页面**，网站上不留管理入口。
+- 删留言：Cloudflare 后台 → D1 → vmadethis → messages 表里删行；或
+  `npx wrangler d1 execute vmadethis --remote --command "DELETE FROM messages WHERE id = <id>"`。
 - 防刷：同一 IP 30 秒一条、一天 20 条；只存加盐后的 IP 哈希；隐藏字段 `website` 拦机器人。
 - 页面上一律用 textContent 渲染留言，不能改成 innerHTML。
 

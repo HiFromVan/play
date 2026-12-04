@@ -3,9 +3,11 @@
 // 接口：
 //   GET    /api/messages?before=<id>   最新留言，每次 50 条，before 用来翻页
 //   POST   /api/messages               发留言 { name, body, color, website(防机器人的隐藏字段) }
-//   DELETE /api/messages/<id>          删留言，需要请求头 Authorization: Bearer <ADMIN_TOKEN>
 //
-// 需要的绑定：DB（D1 数据库）。可选密钥：ADMIN_TOKEN（删留言用）、IP_SALT（IP 哈希的盐）。
+// 删留言故意不做接口：网站上不留任何管理入口。要删就在 Cloudflare 后台 D1 表里删，
+// 或用 wrangler d1 execute（都要先登录 Cloudflare 账号）。
+//
+// 需要的绑定：DB（D1 数据库）。可选密钥：IP_SALT（IP 哈希的盐）。
 
 const MAX_NAME = 20;
 const MAX_BODY = 300;
@@ -21,8 +23,6 @@ export default {
     try {
       if (url.pathname === '/api/messages' && request.method === 'GET') return list(url, env);
       if (url.pathname === '/api/messages' && request.method === 'POST') return create(request, env);
-      const m = url.pathname.match(/^\/api\/messages\/(\d+)$/);
-      if (m && request.method === 'DELETE') return remove(request, env, Number(m[1]));
       return json({ error: '没有这个接口' }, 404);
     } catch (err) {
       console.error(err);
@@ -65,14 +65,6 @@ async function create(request, env) {
     'INSERT INTO messages (name, body, color, ip_hash, created_at) VALUES (?, ?, ?, ?, ?) RETURNING id, name, body, color, created_at',
   ).bind(name, body, color, ipHash, now).first();
   return json({ ok: true, message: row }, 201);
-}
-
-async function remove(request, env, id) {
-  const token = env.ADMIN_TOKEN;
-  const auth = request.headers.get('Authorization') || '';
-  if (!token || auth !== `Bearer ${token}`) return json({ error: '没有权限' }, 403);
-  await env.DB.prepare('DELETE FROM messages WHERE id = ?').bind(id).run();
-  return json({ ok: true });
 }
 
 // 去掉控制字符和首尾空白，压缩多余空行，按字符（不是字节）截断
