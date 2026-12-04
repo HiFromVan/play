@@ -21,6 +21,7 @@ vmadethis/
     ├── index.html     首页：所有东西的卡片入口
     ├── t.js           访问统计脚本：每个页面都要引用 <script src="/t.js" defer></script>
     ├── shared.css     共用样式
+    ├── golf/          引力高尔夫：每日一关（按北京时间日期生成，第 1 关 = 2026-12-04），生成时验证存在一杆进洞解
     ├── hehe/          合合：滑动合并游戏（经典 / 斐波那契 / 交通进化 / 生物进化 / 3×3 / 6×6）
     ├── guestbook/     留言板（便利贴墙，数据在 D1）
     ├── van/           小面包车（跑酷小游戏）
@@ -33,6 +34,10 @@ vmadethis/
 - 公开接口只有 `GET /api/messages`、`POST /api/messages`；删留言在后台里做。
 - 防刷：同一 IP 30 秒一条、一天 20 条；只存加盐后的 IP 哈希；隐藏字段 `website` 拦机器人。
 - 页面上一律用 textContent 渲染留言，不能改成 innerHTML。
+
+## 引力高尔夫的约定
+- 关卡生成和 step() 只能用加减乘除和 Math.sqrt（不能用 sin/cos/hypot），否则不同设备可能生成不同的“每日关卡”。
+- 改 step() 的物理参数会改变所有历史关卡和别人分享过的成绩，改之前想清楚。
 
 ## 后台与统计
 - 后台 `vmadethis.com/admin`：Cloudflare Access 邮箱验证码登录；Worker 再校验 Access 的 JWT（签名、iss、aud、exp）。
