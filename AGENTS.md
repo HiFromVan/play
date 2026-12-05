@@ -28,8 +28,10 @@ vmadethis/
     ├── manifest.webmanifest   添加到主屏幕用的应用清单
     ├── golf/          引力高尔夫：每日一关（按北京时间日期生成，第 1 关 = 2026-12-04），生成时验证存在一杆进洞解
     ├── hehe/          合合：滑动合并游戏（经典 / 斐波那契 / 交通进化 / 生物进化 / 3×3 / 6×6）
+    ├── mosquito/      夏夜灭蚊：黑暗里靠立体声找蚊子（Web Audio + StereoPanner），一晚 150 秒，进度存 localStorage
     ├── guestbook/     留言板（便利贴墙，数据在 D1）
     ├── van/           小面包车（跑酷小游戏）
+    ├── beats/         叮咚格子：16 步音序器（Web Audio 现场合成，五声音阶），曲谱编码在链接 # 后面，可分享
     ├── gravity/       引力弹弓（改写自 becoming 的 gravity_vis / nbody_vis）
     ├── life/          生命游戏（改写自 becoming 的 conway）
     └── patterns/      斑纹生成器（Gray-Scott 反应扩散，对应 becoming 的 reaction_diffusion）

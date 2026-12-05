@@ -1,0 +1,391 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>叮咚格子 · v made this</title>
+<meta name="description" content="点亮格子，编一段自己的小曲。怎么点都好听，还能发链接给朋友听。">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎹</text></svg>">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="manifest" href="/manifest.webmanifest">
+<meta name="theme-color" content="#f6f1e7">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="叮咚格子">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="v made this">
+<meta property="og:title" content="叮咚格子 · v made this">
+<meta property="og:description" content="点亮格子，编一段自己的小曲。怎么点都好听，还能发链接给朋友听。">
+<meta property="og:url" content="https://vmadethis.com/beats/">
+<meta property="og:image" content="https://vmadethis.com/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="/shared.css">
+<style>
+  body { min-height: 100vh; display: flex; flex-direction: column; align-items: center; padding: 64px 14px 28px; gap: 14px; user-select: none; -webkit-user-select: none; }
+  .stage { width: min(820px, 100%); touch-action: none; position: relative; }
+  canvas { display: block; width: 100%; border: 3px solid var(--ink); border-radius: 16px; box-shadow: 5px 5px 0 var(--ink); background: var(--card); cursor: pointer; touch-action: none; }
+  .tap {
+    position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
+    font-weight: 900; font-size: 20px; pointer-events: none; transition: opacity .3s;
+  }
+  .tap span { background: var(--accent); color: #fff; border: 3px solid var(--ink); border-radius: 999px; padding: 10px 22px; box-shadow: 4px 4px 0 var(--ink); }
+  .tap.hide { opacity: 0; }
+  input[type=range] { accent-color: var(--accent); }
+  label { font-size: 14px; font-weight: 700; display: flex; align-items: center; gap: 6px; font-variant-numeric: tabular-nums; }
+  .toast { position: fixed; left: 50%; bottom: 28px; transform: translateX(-50%) translateY(20px); opacity: 0; transition: .25s;
+    background: var(--ink); color: var(--bg); font-weight: 800; font-size: 14px; padding: 9px 18px; border-radius: 999px; pointer-events: none; }
+  .toast.show { opacity: 1; transform: translateX(-50%); }
+  details { max-width: 560px; font-size: 14px; line-height: 1.8; opacity: .75; }
+  summary { cursor: pointer; font-weight: 800; text-align: center; }
+</style>
+</head>
+<body>
+  <a class="back" href="/">← <span class="v">v</span> made this</a>
+  <h1 class="page-title">叮咚格子 🎹</h1>
+  <div class="stage">
+    <canvas id="cv"></canvas>
+    <div class="tap" id="tap"><span>▶ 点我开始</span></div>
+  </div>
+  <div class="toolbar">
+    <button class="btn" id="play">▶ 播放</button>
+    <button class="btn" id="voice">音色：叮</button>
+    <button class="btn" id="random">🎲 随机一首</button>
+    <button class="btn" id="clear">清空</button>
+    <button class="btn" id="share">🔗 复制链接</button>
+  </div>
+  <div class="toolbar">
+    <label>速度 <input type="range" id="bpm" min="60" max="180" value="108"> <span id="bpmv">108</span></label>
+    <label>摇摆 <input type="range" id="swing" min="0" max="60" value="0"></label>
+  </div>
+  <p class="hint">上面 10 行是音符，越往上越高；下面 3 行是鼓：踩镲、军鼓、底鼓<br>点或拖着画<span class="kbd-only"> · <kbd>空格</kbd> 播放/暂停 · <kbd>R</kbd> 随机 · <kbd>C</kbd> 清空</span><span class="touch-only"> · 没声音的话把音量调大</span></p>
+  <details>
+    <summary>为什么怎么点都好听？</summary>
+    音符只用了五个音：do re mi sol la（五声音阶），把容易“打架”的 fa 和 si 去掉了。所以随便几个音叠在一起都不会难听，很多民歌和儿歌也是这样写的。<br>
+    整段是 16 格，一格是一个十六分音符，4 格是一拍。画好以后点“复制链接”，整首曲子就编码在链接里，发给朋友打开就能听到。
+  </details>
+  <div class="toast" id="toast"></div>
+
+<script>
+(() => {
+  // ---------- 曲谱 ----------
+  const STEPS = 16;
+  // 五声音阶，从上到下：G5 E5 D5 C5 A4 G4 E4 D4 C4 A3（MIDI 编号）
+  const NOTES = [79, 76, 74, 72, 69, 67, 64, 62, 60, 57];
+  const DRUMS = ['hat', 'snare', 'kick'];
+  const ROWS = NOTES.length + DRUMS.length;
+  const VOICES = [['ding', '叮'], ['chip', '八位机'], ['wood', '木琴'], ['pluck', '拨弦']];
+  let grid = new Uint8Array(ROWS * STEPS);
+  let voice = 0;
+  const at = (r, s) => r * STEPS + s;
+
+  // 链接里存的格式：#b=速度&w=摇摆&v=音色&g=每行 4 位十六进制
+  function encode() {
+    let g = '';
+    for (let r = 0; r < ROWS; r++) {
+      let bits = 0;
+      for (let s = 0; s < STEPS; s++) if (grid[at(r, s)]) bits |= 1 << s;
+      g += bits.toString(16).padStart(4, '0');
+    }
+    return `b=${bpmEl.value}&w=${swingEl.value}&v=${voice}&g=${g}`;
+  }
+  function decode(hash) {
+    const p = new URLSearchParams(hash.replace(/^#/, ''));
+    const g = p.get('g');
+    if (!g || !/^[0-9a-f]+$/i.test(g) || g.length !== ROWS * 4) return false;
+    for (let r = 0; r < ROWS; r++) {
+      const bits = parseInt(g.slice(r * 4, r * 4 + 4), 16);
+      for (let s = 0; s < STEPS; s++) grid[at(r, s)] = (bits >> s) & 1;
+    }
+    const b = +p.get('b'), w = +p.get('w'), v = +p.get('v');
+    if (b >= 60 && b <= 180) bpmEl.value = b;
+    if (w >= 0 && w <= 60) swingEl.value = w;
+    if (v >= 0 && v < VOICES.length) voice = v | 0;
+    return true;
+  }
+
+  // 第一次打开时放一段示范
+  function demo() {
+    grid.fill(0);
+    const mel = { 0: 3, 2: 1, 3: 2, 4: 5, 6: 4, 8: 3, 10: 2, 11: 1, 12: 0, 14: 1 }; // 步 → 行
+    for (const s in mel) grid[at(mel[s], +s)] = 1;
+    [[0, 8], [6, 8], [8, 9], [12, 7]].forEach(([s, r]) => grid[at(r, s)] = 1);    // 低音
+    for (let s = 0; s < STEPS; s += 2) grid[at(10, s)] = 1;                        // 踩镲
+    [4, 12].forEach(s => grid[at(11, s)] = 1);                                     // 军鼓
+    [0, 6, 8, 11].forEach(s => grid[at(12, s)] = 1);                               // 底鼓
+  }
+
+  function randomize() {
+    grid.fill(0);
+    let r = 2 + (Math.random() * 4 | 0);
+    for (let s = 0; s < STEPS; s++) {             // 旋律：随机游走，偶尔休息
+      if (Math.random() < (s % 4 === 0 ? 0.85 : 0.45)) {
+        grid[at(r, s)] = 1;
+        r = Math.max(0, Math.min(6, r + (Math.random() * 5 | 0) - 2));
+      }
+    }
+    const bassRows = [5, 7, 8, 9];                 // 低音：每两拍一个
+    for (let s = 0; s < STEPS; s += 4) if (s % 8 === 0 || Math.random() < 0.5) grid[at(bassRows[Math.random() * 4 | 0], s)] = 1;
+    const hatGap = Math.random() < 0.5 ? 2 : 1;
+    for (let s = 0; s < STEPS; s += hatGap) if (Math.random() < 0.9) grid[at(10, s)] = 1;
+    [4, 12].forEach(s => grid[at(11, s)] = 1);
+    if (Math.random() < 0.4) grid[at(11, 15)] = 1;
+    grid[at(12, 0)] = grid[at(12, 8)] = 1;
+    [3, 6, 10, 11, 14].forEach(s => { if (Math.random() < 0.3) grid[at(12, s)] = 1; });
+  }
+
+  // ---------- 声音 ----------
+  let ac = null, master = null, noise = null;
+  function initAudio() {
+    if (ac) { if (ac.state !== 'running') ac.resume(); return; }
+    try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch (e) {} // iPhone 静音键开着也能出声
+    ac = new (window.AudioContext || window.webkitAudioContext)();
+    const comp = ac.createDynamicsCompressor();
+    comp.threshold.value = -14; comp.ratio.value = 4;
+    master = ac.createGain(); master.gain.value = 0.7;
+    master.connect(comp); comp.connect(ac.destination);
+    noise = ac.createBuffer(1, ac.sampleRate, ac.sampleRate);
+    const d = noise.getChannelData(0);
+    for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+  }
+  const freq = m => 440 * Math.pow(2, (m - 69) / 12);
+
+  function env(t, peak, attack, decay) {
+    const g = ac.createGain();
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.exponentialRampToValueAtTime(peak, t + attack);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + attack + decay);
+    g.connect(master);
+    return g;
+  }
+  function osc(type, f, t, dur, dest) {
+    const o = ac.createOscillator();
+    o.type = type; o.frequency.value = f;
+    o.connect(dest); o.start(t); o.stop(t + dur + 0.05);
+    return o;
+  }
+  function playNote(m, t, vol) {
+    const f = freq(m), kind = VOICES[voice][0];
+    if (kind === 'ding') {
+      osc('sine', f, t, 1.2, env(t, 0.22 * vol, 0.005, 1.1));
+      osc('sine', f * 2, t, 0.4, env(t, 0.06 * vol, 0.005, 0.35));
+    } else if (kind === 'chip') {
+      osc('square', f, t, 0.18, env(t, 0.07 * vol, 0.003, 0.16));
+    } else if (kind === 'wood') {
+      osc('triangle', f, t, 0.3, env(t, 0.3 * vol, 0.002, 0.25));
+      osc('sine', f * 4, t, 0.06, env(t, 0.08 * vol, 0.001, 0.05));
+    } else { // 拨弦：锯齿波过一个快速关上的低通
+      const g = env(t, 0.16 * vol, 0.003, 0.6);
+      const lp = ac.createBiquadFilter();
+      lp.type = 'lowpass'; lp.Q.value = 6;
+      lp.frequency.setValueAtTime(f * 8, t);
+      lp.frequency.exponentialRampToValueAtTime(f * 1.2, t + 0.3);
+      lp.connect(g);
+      osc('sawtooth', f, t, 0.65, lp);
+    }
+  }
+  function noiseHit(t, type, cutoff, peak, decay) {
+    const src = ac.createBufferSource(); src.buffer = noise;
+    const flt = ac.createBiquadFilter(); flt.type = type; flt.frequency.value = cutoff;
+    src.connect(flt); flt.connect(env(t, peak, 0.001, decay));
+    src.start(t); src.stop(t + decay + 0.05);
+  }
+  function playDrum(kind, t) {
+    if (kind === 'kick') {
+      const g = env(t, 0.9, 0.002, 0.35);
+      const o = osc('sine', 150, t, 0.4, g);
+      o.frequency.setValueAtTime(150, t);
+      o.frequency.exponentialRampToValueAtTime(42, t + 0.15);
+    } else if (kind === 'snare') {
+      noiseHit(t, 'highpass', 1200, 0.35, 0.16);
+      osc('triangle', 190, t, 0.1, env(t, 0.25, 0.001, 0.08));
+    } else {
+      noiseHit(t, 'highpass', 7500, 0.12, 0.045);
+    }
+  }
+
+  // ---------- 播放：提前一点点排好音，画面跟着声音的时间走 ----------
+  const bpmEl = document.getElementById('bpm'), swingEl = document.getElementById('swing');
+  let playing = false, nextStep = 0, nextTime = 0, timer = null;
+  const queue = [];       // [{step, time}] 等画面追上
+  let curStep = -1;
+  const hit = new Float32Array(ROWS * STEPS); // 每格最后一次响的时间（毫秒），用来做弹跳动画
+
+  function scheduler() {
+    while (nextTime < ac.currentTime + 0.12) {
+      const s = nextStep;
+      let n = 0;
+      for (let r = 0; r < NOTES.length; r++) if (grid[at(r, s)]) n++;
+      const vol = n > 2 ? 1.6 / Math.sqrt(n + 0.5) : 1;
+      for (let r = 0; r < NOTES.length; r++) if (grid[at(r, s)]) playNote(NOTES[r], nextTime, vol);
+      DRUMS.forEach((d, i) => { if (grid[at(NOTES.length + i, s)]) playDrum(d, nextTime); });
+      queue.push({ step: s, time: nextTime });
+      const sixteenth = 60 / bpmEl.value / 4, sw = swingEl.value / 100 * sixteenth * 0.66;
+      nextTime += s % 2 === 0 ? sixteenth + sw : sixteenth - sw;   // 摇摆：单数格往后拖
+      nextStep = (s + 1) % STEPS;
+    }
+  }
+  function setPlaying(v) {
+    if (v) {
+      initAudio();
+      nextStep = 0; nextTime = ac.currentTime + 0.06; queue.length = 0;
+      timer = setInterval(scheduler, 25); scheduler();
+    } else {
+      clearInterval(timer); timer = null; queue.length = 0; curStep = -1;
+    }
+    playing = v;
+    playBtn.textContent = v ? '⏸ 暂停' : '▶ 播放';
+    playBtn.classList.toggle('on', v);
+    tapEl.classList.add('hide');
+  }
+
+  // ---------- 画面 ----------
+  const cv = document.getElementById('cv'), ctx = cv.getContext('2d');
+  const tapEl = document.getElementById('tap');
+  let W, H, cw, ch, PAD = 8, GAP;
+  function resize() {
+    const cssW = cv.parentElement.clientWidth - 6;
+    cw = (cssW - PAD * 2) / STEPS;
+    ch = Math.min(cw * 0.9, 40);
+    GAP = Math.max(2, cw * 0.1);
+    W = cssW; H = PAD * 2 + ch * ROWS + 8; // 音符和鼓之间多留 8px
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    cv.width = W * dpr; cv.height = H * dpr;
+    cv.style.height = H + 'px';
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  }
+  const rowY = r => PAD + r * ch + (r >= NOTES.length ? 8 : 0);
+  function rrect(x, y, w, h, rad) {
+    ctx.beginPath();
+    ctx.moveTo(x + rad, y); ctx.arcTo(x + w, y, x + w, y + h, rad); ctx.arcTo(x + w, y + h, x, y + h, rad);
+    ctx.arcTo(x, y + h, x, y, rad); ctx.arcTo(x, y, x + w, y, rad); ctx.closePath();
+  }
+  // 音符从高到低：橙 → 粉 → 紫；鼓是墨黑
+  const ROW_COLORS = NOTES.map((_, i) => {
+    const k = i / (NOTES.length - 1);
+    const a = [255, 90, 54], b = [138, 79, 255];
+    return `rgb(${a.map((c, j) => Math.round(c + (b[j] - c) * k)).join(',')})`;
+  });
+
+  function draw() {
+    const now = performance.now();
+    if (ac) while (queue.length && queue[0].time <= ac.currentTime) {
+      curStep = queue.shift().step;
+      for (let r = 0; r < ROWS; r++) if (grid[at(r, curStep)]) hit[at(r, curStep)] = now;
+    }
+    ctx.clearRect(0, 0, W, H);
+    // 每拍（4 格）一块浅色底
+    for (let b = 0; b < 4; b++) if (b % 2 === 1) {
+      ctx.fillStyle = 'rgba(29,27,24,.04)';
+      ctx.fillRect(PAD + b * 4 * cw, 0, cw * 4, H);
+    }
+    if (playing && curStep >= 0) {
+      ctx.fillStyle = 'rgba(255,90,54,.13)';
+      ctx.fillRect(PAD + curStep * cw, 0, cw, H);
+    }
+    for (let r = 0; r < ROWS; r++) {
+      const drum = r >= NOTES.length;
+      for (let s = 0; s < STEPS; s++) {
+        const on = grid[at(r, s)];
+        const t = (now - hit[at(r, s)]) / 260;
+        const pop = on && t < 1 ? (1 - t) * (1 - t) : 0;
+        const size = 1 + pop * 0.28;
+        const w = (cw - GAP) * size, h = (ch - GAP) * size;
+        const x = PAD + s * cw + (cw - w) / 2, y = rowY(r) + (ch - h) / 2;
+        rrect(x, y, w, h, Math.min(w, h) * (drum ? 0.5 : 0.28));
+        if (on) {
+          ctx.fillStyle = drum ? '#1d1b18' : ROW_COLORS[r];
+          ctx.fill();
+          if (pop > 0) { ctx.fillStyle = drum ? `rgba(255,90,54,${pop})` : `rgba(255,236,120,${pop * 0.9})`; ctx.fill(); }
+        } else {
+          ctx.fillStyle = s === curStep && playing ? 'rgba(29,27,24,.13)' : 'rgba(29,27,24,.07)';
+          ctx.fill();
+        }
+      }
+    }
+    requestAnimationFrame(draw);
+  }
+
+  // ---------- 操作 ----------
+  let painting = false, paintVal = 1, lastCell = -1;
+  function cellAt(e) {
+    const rc = cv.getBoundingClientRect();
+    const x = e.clientX - rc.left - 3, y = e.clientY - rc.top - 3;
+    const s = Math.floor((x - PAD) / cw);
+    let r = -1;
+    for (let i = 0; i < ROWS; i++) if (y >= rowY(i) && y < rowY(i) + ch) r = i;
+    return s >= 0 && s < STEPS && r >= 0 ? at(r, s) : -1;
+  }
+  function paint(i) {
+    if (i < 0 || i === lastCell) return;
+    lastCell = i;
+    if (grid[i] === paintVal) return;
+    grid[i] = paintVal;
+    if (paintVal) {             // 画上去的时候顺便响一下
+      initAudio();
+      const r = Math.floor(i / STEPS);
+      if (!playing) {
+        if (r < NOTES.length) playNote(NOTES[r], ac.currentTime, 1); else playDrum(DRUMS[r - NOTES.length], ac.currentTime);
+      }
+      hit[i] = performance.now();
+    }
+    saveHash();
+  }
+  cv.addEventListener('pointerdown', e => {
+    e.preventDefault(); cv.setPointerCapture(e.pointerId);
+    if (!playing && !tapEl.classList.contains('hide')) { setPlaying(true); return; }
+    const i = cellAt(e); if (i < 0) return;
+    painting = true; lastCell = -1; paintVal = grid[i] ? 0 : 1;
+    paint(i);
+  });
+  cv.addEventListener('pointermove', e => { if (painting) paint(cellAt(e)); });
+  addEventListener('pointerup', () => painting = false);
+  addEventListener('pointercancel', () => painting = false);
+
+  let saveT = null;
+  function saveHash() {
+    clearTimeout(saveT);
+    saveT = setTimeout(() => history.replaceState(null, '', '#' + encode()), 300);
+  }
+  function toast(msg) {
+    const el = document.getElementById('toast');
+    el.textContent = msg; el.classList.add('show');
+    clearTimeout(el._t); el._t = setTimeout(() => el.classList.remove('show'), 1800);
+  }
+
+  const playBtn = document.getElementById('play'), voiceBtn = document.getElementById('voice');
+  const showVoice = () => voiceBtn.textContent = '音色：' + VOICES[voice][1];
+  playBtn.onclick = () => setPlaying(!playing);
+  voiceBtn.onclick = () => {
+    voice = (voice + 1) % VOICES.length; showVoice(); saveHash();
+    if (!playing) { initAudio(); playNote(72, ac.currentTime, 1); }
+  };
+  document.getElementById('random').onclick = () => { randomize(); saveHash(); if (!playing) setPlaying(true); window.vtrack && vtrack('随机一首'); };
+  document.getElementById('clear').onclick = () => { grid.fill(0); saveHash(); };
+  document.getElementById('share').onclick = async () => {
+    const url = location.origin + location.pathname + '#' + encode();
+    history.replaceState(null, '', '#' + encode());
+    try { await navigator.clipboard.writeText(url); toast('链接已复制，发给朋友听听 🎶'); }
+    catch (e) { prompt('复制这个链接：', url); }
+  };
+  const bpmV = document.getElementById('bpmv');
+  bpmEl.oninput = () => { bpmV.textContent = bpmEl.value; saveHash(); };
+  swingEl.oninput = saveHash;
+  addEventListener('keydown', e => {
+    if (e.target.tagName === 'INPUT') return;
+    if (e.code === 'Space') { e.preventDefault(); setPlaying(!playing); }
+    if (e.code === 'KeyR') document.getElementById('random').click();
+    if (e.code === 'KeyC') grid.fill(0), saveHash();
+  });
+  // 切到后台时停掉，免得回来时一下子补放一堆
+  document.addEventListener('visibilitychange', () => { if (document.hidden && playing) setPlaying(false); });
+
+  if (decode(location.hash)) tapEl.querySelector('span').textContent = '▶ 听听朋友编的曲子';
+  else demo();
+  bpmV.textContent = bpmEl.value; showVoice();
+  resize(); addEventListener('resize', resize);
+  requestAnimationFrame(draw);
+})();
+</script>
+<script src="/t.js" defer></script>
+</body>
+</html>

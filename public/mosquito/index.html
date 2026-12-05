@@ -1,0 +1,526 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>夏夜灭蚊 · v made this</title>
+<meta name="description" content="关了灯，蚊子来了。戴上耳机，听声音拍死它。嗡嗡声停下的时候……它可能正在咬你。">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🦟</text></svg>">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="manifest" href="/manifest.webmanifest">
+<meta name="theme-color" content="#f6f1e7">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="夏夜灭蚊">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="v made this">
+<meta property="og:title" content="夏夜灭蚊 · v made this">
+<meta property="og:description" content="关了灯，蚊子来了。戴上耳机，听声音拍死它。嗡嗡声停下的时候……它可能正在咬你。">
+<meta property="og:url" content="https://vmadethis.com/mosquito/">
+<meta property="og:image" content="https://vmadethis.com/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="/shared.css">
+<style>
+  body { min-height: 100vh; display: flex; flex-direction: column; align-items: center; padding: 60px 14px 24px; gap: 12px; user-select: none; -webkit-user-select: none; }
+  .hud { display: flex; flex-wrap: wrap; gap: 8px 16px; justify-content: center; align-items: center; font-weight: 800; font-size: 15px; font-variant-numeric: tabular-nums; }
+  .meter { display: inline-block; width: 110px; height: 14px; border: 2.5px solid var(--ink); border-radius: 999px; overflow: hidden; vertical-align: -2px; background: var(--card); }
+  .meter i { display: block; height: 100%; width: 100%; background: #6c7cff; transition: width .2s; }
+  .stage { position: relative; width: min(900px, 100%); touch-action: none; }
+  canvas { display: block; width: 100%; border: 3px solid var(--ink); border-radius: 16px; box-shadow: 5px 5px 0 var(--ink); background: #0d1226; cursor: crosshair; touch-action: none; }
+  .shake { animation: shake .18s; }
+  @keyframes shake { 25% { transform: translate(4px, -2px); } 50% { transform: translate(-3px, 2px); } 75% { transform: translate(2px, 1px); } }
+  .overlay {
+    position: absolute; inset: 3px; border-radius: 13px; display: flex; flex-direction: column; align-items: center; justify-content: center;
+    gap: 12px; padding: 20px; text-align: center; color: #f6f1e7; background: rgba(8,10,24,.82);
+  }
+  .overlay.hide { display: none; }
+  .overlay h2 { font-size: clamp(24px, 5vw, 36px); font-weight: 900; }
+  .overlay p { font-size: 15px; line-height: 1.8; opacity: .9; max-width: 440px; }
+  .overlay .big { font-size: 17px; font-weight: 800; }
+  .overlay .btn { font-size: 16px; padding: 9px 20px; }
+  .overlay .sub { font-size: 13px; opacity: .6; text-decoration: underline; cursor: pointer; background: none; border: 0; color: inherit; font: inherit; font-size: 13px; }
+  #lamp { font-size: 16px; padding: 9px 22px; }
+  details { max-width: 560px; font-size: 14px; line-height: 1.8; opacity: .75; }
+  summary { cursor: pointer; font-weight: 800; text-align: center; }
+  @media (max-width: 520px) { .hud { font-size: 13px; } .meter { width: 80px; } }
+</style>
+</head>
+<body>
+  <a class="back" href="/">← <span class="v">v</span> made this</a>
+  <div class="hud">
+    <span id="clock">🕚 23:00</span>
+    <span>睡意 <span class="meter"><i id="sleep"></i></span></span>
+    <span id="left">🦟 × 1</span>
+    <span id="bites">包 × 0</span>
+  </div>
+  <div class="stage" id="stage">
+    <canvas id="cv"></canvas>
+    <div class="overlay" id="overlay"></div>
+  </div>
+  <div class="toolbar">
+    <button class="btn" id="lamp">💡 开灯</button>
+    <button class="btn on" id="subs">字幕：开</button>
+  </div>
+  <p class="hint">在黑暗里点哪就拍哪<span class="kbd-only"> · <kbd>空格</kbd> 开灯/关灯</span><br>🎧 戴耳机玩，能听出蚊子在左边还是右边、离你多近</p>
+  <details>
+    <summary>几个小诀窍</summary>
+    · 声音越大越尖，它就离你越近，这时候拍中的机会也最大。<br>
+    · 它飞过窗户照进来的那道月光时，能看见一下。<br>
+    · 嗡嗡声突然没了，多半是落在你胳膊上开饭了。这时候开灯，它就在胳膊上，一巴掌下去。<br>
+    · 开着灯它会躲到墙上不动，你也会越来越清醒。灯别开太久。<br>
+    · 拍空会把它吓跑，拍在自己胳膊上……很疼。
+  </details>
+
+<script>
+(() => {
+  const cv = document.getElementById('cv'), ctx = cv.getContext('2d');
+  const stage = document.getElementById('stage'), overlay = document.getElementById('overlay');
+  const $ = id => document.getElementById(id);
+  const rand = (a, b) => a + Math.random() * (b - a);
+  const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+
+  // ---------- 画布尺寸 ----------
+  let W, H;
+  function resize() {
+    W = stage.clientWidth - 6;
+    const avail = window.innerHeight - 250;
+    H = clamp(Math.min(avail, W * (W < 600 ? 1.25 : 0.68)), 340, 620);
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    cv.width = W * dpr; cv.height = H * dpr; cv.style.height = H + 'px';
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  }
+
+  // 场景几何都按比例算，换尺寸也不乱
+  const win = () => ({ x: W * 0.07, y: H * 0.07, w: W * 0.26, h: H * 0.26 });
+  function beamPoly() {
+    const { x, y, w, h } = win(), dx = W * 0.42, dy = H * 0.52;
+    return [[x, y], [x + w, y], [x + w + dx, y + dy], [x + w + dx, y + h + dy], [x + dx, y + h + dy], [x, y + h]];
+  }
+  function inPoly(px, py, poly) {
+    let inside = false;
+    for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) {
+      const [xi, yi] = poly[i], [xj, yj] = poly[j];
+      if ((yi > py) !== (yj > py) && px < (xj - xi) * (py - yi) / (yj - yi) + xi) inside = !inside;
+    }
+    return inside;
+  }
+  // 胳膊：从右边伸进来，横放在被子上
+  const armPts = () => [[W * 1.06, H * 0.80], [W * 0.64, H * 0.86], [W * 0.32, H * 0.80]];
+  const armR = () => clamp(H * 0.045, 14, 26);
+  function distToArm(px, py) {
+    const p = armPts(); let best = 1e9;
+    for (let i = 0; i < p.length - 1; i++) {
+      const [ax, ay] = p[i], [bx, by] = p[i + 1];
+      const t = clamp(((px - ax) * (bx - ax) + (py - ay) * (by - ay)) / ((bx - ax) ** 2 + (by - ay) ** 2), 0, 1);
+      best = Math.min(best, Math.hypot(px - ax - t * (bx - ax), py - ay - t * (by - ay)));
+    }
+    const hx = W * 0.27, hy = H * 0.79; // 手
+    return Math.min(best, Math.hypot(px - hx, py - hy) - armR() * 0.3);
+  }
+  function armSpot() { // 胳膊上随便一点（不含手）
+    const p = armPts(), i = Math.random() < 0.5 ? 0 : 1, t = rand(0.15, 0.95);
+    const x = p[i][0] + (p[i + 1][0] - p[i][0]) * t, y = p[i][1] + (p[i + 1][1] - p[i][1]) * t;
+    return { u: x / W, v: (y + rand(-0.4, 0.4) * armR()) / H };
+  }
+
+  // ---------- 声音 ----------
+  let ac = null, master = null, noise = null;
+  function initAudio() {
+    if (ac) { if (ac.state !== 'running') ac.resume(); return; }
+    try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch (e) {}
+    ac = new (window.AudioContext || window.webkitAudioContext)();
+    master = ac.createGain(); master.gain.value = 0.8; master.connect(ac.destination);
+    noise = ac.createBuffer(1, ac.sampleRate, ac.sampleRate);
+    const d = noise.getChannelData(0);
+    for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+  }
+  function makeBuzz(f0) {
+    // 两个略微跑调的锯齿波 + 颤音，过滤波器，再接左右声道
+    const out = ac.createGain(); out.gain.value = 0;
+    const lp = ac.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 2000;
+    const pan = ac.createStereoPanner ? ac.createStereoPanner() : null;
+    const oscs = [0, 7].map(det => {
+      const o = ac.createOscillator(); o.type = 'sawtooth'; o.frequency.value = f0 + det;
+      o.connect(lp); o.start(); return o;
+    });
+    const lfo = ac.createOscillator(), lfoG = ac.createGain();
+    lfo.frequency.value = rand(5, 9); lfoG.gain.value = 14;
+    lfo.connect(lfoG); oscs.forEach(o => lfoG.connect(o.frequency)); lfo.start();
+    lp.connect(out);
+    if (pan) { out.connect(pan); pan.connect(master); } else out.connect(master);
+    return { out, lp, pan, oscs, lfo, f0, stop() { oscs.forEach(o => o.stop()); lfo.stop(); out.disconnect(); } };
+  }
+  function slapSound(hard) {
+    if (!ac) return;
+    const t = ac.currentTime;
+    const src = ac.createBufferSource(); src.buffer = noise;
+    const f = ac.createBiquadFilter(); f.type = 'bandpass'; f.frequency.value = hard ? 1400 : 2200; f.Q.value = 0.7;
+    const g = ac.createGain();
+    g.gain.setValueAtTime(0.9, t); g.gain.exponentialRampToValueAtTime(0.001, t + 0.12);
+    src.connect(f); f.connect(g); g.connect(master); src.start(t); src.stop(t + 0.15);
+    const o = ac.createOscillator(), og = ac.createGain();
+    o.frequency.setValueAtTime(160, t); o.frequency.exponentialRampToValueAtTime(60, t + 0.08);
+    og.gain.setValueAtTime(hard ? 0.6 : 0.3, t); og.gain.exponentialRampToValueAtTime(0.001, t + 0.1);
+    o.connect(og); og.connect(master); o.start(t); o.stop(t + 0.12);
+  }
+  function beep(f, t0, dur, vol = 0.15, type = 'square') {
+    const t = ac.currentTime + t0, o = ac.createOscillator(), g = ac.createGain();
+    o.type = type; o.frequency.value = f;
+    g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(vol, t + 0.01); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    o.connect(g); g.connect(master); o.start(t); o.stop(t + dur + 0.05);
+  }
+  const click = () => ac && beep(2400, 0, 0.03, 0.08);
+
+  // ---------- 游戏状态 ----------
+  let night = Math.max(1, +(localStorage.getItem('mosquito-night') || 1));
+  let mosq = [], bites = [], splats = [], marks = [], fx = [];
+  let lamp = false, lampK = 0, sleep = 100, clockMin = 0, playing = false, subs = true;
+  let selfSlaps = 0, kills = 0;
+  const NIGHT_SECONDS = 150; // 23:00 → 07:00 用 150 秒
+  const SPEED = () => 70 * (1 + 0.12 * (night - 1));
+
+  function newMosquito() {
+    return {
+      u: rand(0.2, 0.8), v: rand(0.15, 0.5), z: 1, vx: 0, vy: 0,
+      tu: 0.5, tv: 0.3, tz: 0.7, state: 'wander', timer: rand(3, 6), retarget: 0,
+      fed: false, alive: true, buzz: makeBuzz(rand(500, 640)), wob: rand(0, 99), spot: null,
+    };
+  }
+  function startNight() {
+    initAudio();
+    mosq.forEach(m => m.buzz && m.buzz.stop());
+    const n = Math.min(night, 5);
+    mosq = Array.from({ length: n }, newMosquito);
+    mosq.forEach((m, i) => { m.timer = rand(4, 7) + i * 3; m.u = rand(0.3, 0.9); });
+    bites = []; splats = []; marks = []; fx = [];
+    lamp = false; lampK = 0; sleep = 100; clockMin = 0; selfSlaps = 0; kills = 0;
+    playing = true; overlay.classList.add('hide');
+    setLamp(false);
+    window.vtrack && vtrack('第' + night + '晚开始');
+  }
+
+  // ---------- 蚊子的行为 ----------
+  // wander 乱飞 → ear 凑到耳边嗡嗡 / bite 飞去胳膊 → landed 落下吸血（没声音）→ flee 吃饱跑开
+  // 开灯时：hide 躲到墙上不动
+  function pickWander(m) { m.tu = rand(0.05, 0.95); m.tv = rand(0.08, 0.7); m.tz = rand(0.35, 1); m.retarget = rand(0.8, 2.2); }
+  function setState(m, s) {
+    m.state = s;
+    if (s === 'wander') { m.timer = rand(4, 8) / (1 + 0.1 * (night - 1)); pickWander(m); }
+    if (s === 'ear') { const left = Math.random() < 0.5; m.tu = left ? -0.12 : 1.12; m.tv = rand(0.2, 0.45); m.tz = 0.02; m.timer = rand(2.5, 4); }
+    if (s === 'bite') { m.spot = armSpot(); m.tu = m.spot.u; m.tv = m.spot.v; m.tz = 0; m.timer = 12; }
+    if (s === 'landed') { m.vx = m.vy = 0; m.u = m.spot.u; m.v = m.spot.v; m.z = 0; m.timer = rand(2.8, 4.5); }
+    if (s === 'flee') { m.tu = rand(0.1, 0.9); m.tv = rand(0.05, 0.35); m.tz = rand(0.7, 1); m.timer = rand(1.5, 2.5); }
+    if (s === 'hide') { m.tu = rand(0.4, 0.95); m.tv = rand(0.08, 0.5); m.tz = 0.6; m.timer = 0; }
+  }
+  function updateMosquito(m, dt) {
+    if (m.state === 'landed') {
+      m.timer -= dt;
+      if (m.timer <= 0) { // 吸完了
+        m.fed = true;
+        bites.push({ u: m.u, v: m.v, r: rand(0.8, 1.2), t: performance.now() });
+        sleep -= 12;
+        setState(m, 'flee');
+      }
+      return;
+    }
+    if (lamp && m.state !== 'hide') setState(m, 'hide');
+    if (!lamp && m.state === 'hide') setState(m, 'wander');
+
+    m.timer -= dt; m.retarget -= dt;
+    const dx = (m.tu - m.u) * W, dy = (m.tv - m.v) * H, d = Math.hypot(dx, dy);
+    if (m.state === 'hide' && d < 4) { m.vx = m.vy = 0; m.z += (m.tz - m.z) * Math.min(1, dt * 2); return; }
+
+    let sp = SPEED() * (m.state === 'flee' ? 2.4 : m.state === 'hide' ? 1.6 : 1) * (1 + 0.7 * (1 - m.z));
+    if (m.state === 'bite') sp *= clamp(d / 120, 0.35, 1); // 快到的时候放慢，悄悄落下
+    const ax = d > 0.1 ? dx / d * sp : 0, ay = d > 0.1 ? dy / d * sp : 0;
+    m.wob += dt * 7;
+    m.vx += (ax - m.vx) * Math.min(1, dt * 2.6) + Math.sin(m.wob * 1.7) * 160 * dt;
+    m.vy += (ay - m.vy) * Math.min(1, dt * 2.6) + Math.cos(m.wob * 2.3) * 160 * dt;
+    m.u += m.vx * dt / W; m.v += m.vy * dt / H;
+    m.u = clamp(m.u, -0.15, 1.15); m.v = clamp(m.v, 0.02, 0.92);
+    m.z += (m.tz - m.z) * Math.min(1, dt * (m.state === 'ear' ? 1.4 : 0.9));
+    m.z = clamp(m.z, 0, 1);
+
+    if (m.state === 'wander') {
+      if (m.retarget <= 0 || d < 20) pickWander(m);
+      if (m.timer <= 0) setState(m, Math.random() < 0.38 ? 'ear' : 'bite');
+    } else if (m.state === 'ear') {
+      if (m.timer <= 0) setState(m, 'wander');
+    } else if (m.state === 'bite') {
+      if (d < 7 && m.z < 0.12) setState(m, 'landed');
+      else if (m.timer <= 0) setState(m, 'wander');
+    } else if (m.state === 'flee') {
+      if (m.timer <= 0) setState(m, 'wander');
+    }
+  }
+  const silent = m => !m.alive || m.state === 'landed' || (m.state === 'hide' && Math.hypot(m.vx, m.vy) < 1);
+  function loudness(m) { return silent(m) ? 0 : 0.015 + 0.5 * Math.pow(1 - m.z, 2.2); }
+  function updateSound(m) {
+    if (!m.buzz) return;
+    const t = ac.currentTime, b = m.buzz;
+    b.out.gain.setTargetAtTime(playing ? loudness(m) * 0.5 : 0, t, silent(m) ? 0.03 : 0.08);
+    b.lp.frequency.setTargetAtTime(700 + 5000 * (1 - m.z), t, 0.1);
+    if (b.pan) b.pan.pan.setTargetAtTime(clamp(m.u * 2 - 1, -1, 1), t, 0.05);
+    const pitch = b.f0 * (1 + 0.12 * (1 - m.z)) * (1 + 0.04 * (0.5 - m.v)); // 近了更尖
+    b.oscs.forEach((o, i) => o.frequency.setTargetAtTime(pitch + i * 7, t, 0.1));
+  }
+
+  // ---------- 拍 ----------
+  function slap(px, py) {
+    if (!playing) return;
+    initAudio();
+    let hitOne = null;
+    for (const m of mosq) {
+      if (!m.alive) continue;
+      const r = m.state === 'landed' ? 28 : 16 + 30 * (1 - m.z);
+      if (Math.hypot(m.u * W - px, m.v * H - py) < r) { hitOne = m; break; }
+    }
+    stage.classList.remove('shake'); void stage.offsetWidth; stage.classList.add('shake');
+    const onArm = distToArm(px, py) < armR();
+    if (hitOne) {
+      hitOne.alive = false; kills++;
+      hitOne.buzz.out.gain.setTargetAtTime(0, ac.currentTime, 0.01);
+      splats.push({ u: px / W, v: py / H, red: hitOne.fed, onArm, rot: rand(0, 6.28) });
+      slapSound(true);
+      fx.push({ x: px, y: py, t: performance.now(), text: hitOne.fed ? '啪！（你的血）' : '啪！', good: true });
+      window.vtrack && vtrack('打死蚊子');
+      if (mosq.every(m => !m.alive)) setTimeout(() => endNight(true), 900);
+      return;
+    }
+    slapSound(onArm);
+    if (onArm) {
+      selfSlaps++; sleep -= 5;
+      marks.push({ u: px / W, v: py / H, t: performance.now() });
+      fx.push({ x: px, y: py, t: performance.now(), text: ['嘶——', '打到自己了', '疼！', '……'][Math.random() * 4 | 0] });
+    } else {
+      sleep -= 2;
+      fx.push({ x: px, y: py, t: performance.now(), text: '啪' });
+    }
+    // 拍空会吓到附近的蚊子
+    for (const m of mosq) {
+      if (!m.alive) continue;
+      const d = Math.hypot(m.u * W - px, m.v * H - py);
+      if (m.state === 'landed' ? d < 90 : d < 160) { m.z = Math.max(m.z, 0.5); setState(m, 'flee'); }
+    }
+  }
+  cv.addEventListener('pointerdown', e => {
+    e.preventDefault();
+    const r = cv.getBoundingClientRect();
+    slap((e.clientX - r.left) / r.width * W, (e.clientY - r.top) / r.height * H);
+  });
+
+  function setLamp(v) {
+    lamp = v;
+    $('lamp').textContent = v ? '🌙 关灯' : '💡 开灯';
+    $('lamp').classList.toggle('on', v);
+  }
+  $('lamp').onclick = () => { if (!playing) return; setLamp(!lamp); click(); };
+  $('subs').onclick = () => { subs = !subs; $('subs').textContent = '字幕：' + (subs ? '开' : '关'); $('subs').classList.toggle('on', subs); };
+  addEventListener('keydown', e => {
+    if (e.code === 'Space') { e.preventDefault(); if (playing) { setLamp(!lamp); click(); } else if (!overlay.classList.contains('hide')) overlay.querySelector('.btn')?.click(); }
+  });
+  document.addEventListener('visibilitychange', () => { if (ac) document.hidden ? ac.suspend() : ac.resume(); });
+
+  // ---------- 结束 ----------
+  const fmtClock = min => { const h = Math.floor(23 + min / 60) % 24, mm = Math.floor(min % 60); return `${String(h).padStart(2, '0')}:${String(mm).padStart(2, '0')}`; };
+  function endNight(win, reason) {
+    if (!playing) return;
+    playing = false; setLamp(false);
+    mosq.forEach(m => updateSound(m));
+    let html;
+    if (win) {
+      const left = 480 - clockMin, hrs = Math.floor(left / 60), mins = Math.floor(left % 60);
+      const q = sleep >= 70 && bites.length === 0 ? '完美的一晚 ✨' : sleep >= 50 ? '还行，能睡' : sleep >= 25 ? '睡是睡着了，明天会很困' : '勉强睡着，明天是一具行尸走肉';
+      html = `<h2>💤 第 ${night} 晚 · 睡着了</h2>
+        <p class="big">${fmtClock(clockMin)} 入睡，还能睡 ${hrs} 小时 ${mins} 分</p>
+        <p>身上 ${bites.length} 个包 · 拍了自己 ${selfSlaps} 下 · 剩余睡意 ${Math.max(0, Math.round(sleep))}<br>${q}</p>
+        <button class="btn" id="next">下一晚（${Math.min(night + 1, 5)} 只蚊子）</button>
+        <button class="sub" id="again">这一晚再来一次</button>`;
+      if (ac) [523, 659, 784, 1047].forEach((f, i) => beep(f, i * 0.18, 0.5, 0.08, 'sine'));
+      window.vtrack && vtrack('第' + night + '晚睡着');
+    } else {
+      html = `<h2>${reason === 'awake' ? '😩 彻底清醒了' : '⏰ 天亮了'}</h2>
+        <p class="big">${reason === 'awake' ? '算了，起来刷手机吧。' : '闹钟响了，你一晚上都在打蚊子。'}</p>
+        <p>第 ${night} 晚 · 拍死 ${kills} 只，还剩 ${mosq.filter(m => m.alive).length} 只<br>身上 ${bites.length} 个包 · 拍了自己 ${selfSlaps} 下</p>
+        <button class="btn" id="again">再来一晚</button>`;
+      if (ac && reason !== 'awake') [0, 0.25, 0.5, 1, 1.25, 1.5].forEach(t => beep(1800, t, 0.12, 0.1));
+      window.vtrack && vtrack('第' + night + '晚失败');
+    }
+    overlay.innerHTML = html; overlay.classList.remove('hide');
+    const nx = $('next');
+    if (nx) nx.onclick = () => { night++; localStorage.setItem('mosquito-night', night); startNight(); };
+    $('again').onclick = startNight;
+  }
+  function showIntro() {
+    overlay.innerHTML = `<h2>🦟 夏夜灭蚊</h2>
+      <p>夏天，半夜，关了灯。<br>耳边传来熟悉的声音……</p>
+      <p class="big">🎧 戴上耳机，听声音找到它，点一下拍死它。<br>声音停了？它可能正在咬你。</p>
+      <button class="btn" id="go">关灯睡觉 · 第 ${night} 晚</button>
+      ${night > 1 ? '<button class="sub" id="reset">从第 1 晚重新开始</button>' : ''}`;
+    $('go').onclick = startNight;
+    if ($('reset')) $('reset').onclick = () => { night = 1; localStorage.setItem('mosquito-night', 1); showIntro(); };
+  }
+
+  // ---------- 画面 ----------
+  const mix = (a, b, t) => `rgb(${a.map((c, i) => Math.round(c + (b[i] - c) * t)).join(',')})`;
+  const C = {
+    wall: [[13, 18, 38], [236, 222, 196]], frame: [[30, 38, 70], [140, 110, 78]], glass: [[20, 34, 74], [44, 58, 104]],
+    blanket: [[18, 26, 54], [110, 142, 200]], stripe: [[24, 34, 66], [240, 236, 226]], arm: [[44, 40, 52], [234, 186, 152]],
+    armLine: [[24, 22, 30], [150, 100, 76]], bite: [[80, 40, 56], [255, 120, 136]], floor: [[10, 13, 28], [190, 160, 120]],
+  };
+  function drawArm(L) {
+    const p = armPts(), r = armR();
+    ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+    const path = () => { ctx.beginPath(); ctx.moveTo(...p[0]); ctx.lineTo(...p[1]); ctx.lineTo(...p[2]); ctx.lineTo(W * 0.27, H * 0.79); };
+    path(); ctx.strokeStyle = mix(...C.armLine, L); ctx.lineWidth = r * 2 + 5; ctx.stroke();
+    path(); ctx.strokeStyle = mix(...C.arm, L); ctx.lineWidth = r * 2; ctx.stroke();
+    // 手指
+    ctx.lineWidth = r * 0.5;
+    for (let i = 0; i < 4; i++) {
+      ctx.beginPath(); ctx.moveTo(W * 0.27, H * 0.79 + (i - 1.5) * r * 0.42);
+      ctx.lineTo(W * 0.27 - r * (1.2 + (i === 1 || i === 2 ? 0.25 : 0)), H * 0.79 + (i - 1.5) * r * 0.5 + r * 0.15);
+      ctx.strokeStyle = mix(...C.arm, L); ctx.stroke();
+    }
+  }
+  function drawMosquito(m, alpha, inBeam) {
+    const x = m.u * W, y = m.v * H, s = 4 + 11 * (1 - m.z);
+    const ang = m.state === 'landed' || Math.hypot(m.vx, m.vy) < 1 ? -0.4 : Math.atan2(m.vy, m.vx);
+    ctx.save(); ctx.globalAlpha = alpha; ctx.translate(x, y); ctx.rotate(ang);
+    if (inBeam && lampK < 0.5) { ctx.fillStyle = 'rgba(200,215,255,.25)'; ctx.beginPath(); ctx.arc(0, 0, s * 1.6, 0, 7); ctx.fill(); }
+    // 翅膀（飞的时候闪）
+    const flap = silent(m) ? 0.5 : 0.25 + 0.35 * Math.abs(Math.sin(performance.now() / 18));
+    ctx.fillStyle = inBeam && lampK < 0.5 ? `rgba(220,230,255,${flap + 0.2})` : `rgba(120,130,150,${flap})`;
+    ctx.beginPath(); ctx.ellipse(-s * 0.1, -s * 0.45, s * 0.55, s * 0.22, -0.5, 0, 7); ctx.fill();
+    ctx.beginPath(); ctx.ellipse(-s * 0.1, s * 0.45, s * 0.55, s * 0.22, 0.5, 0, 7); ctx.fill();
+    // 身子、腿、嘴
+    ctx.strokeStyle = ctx.fillStyle = inBeam && lampK < 0.5 ? '#c8cfe8' : '#1d1b18';
+    ctx.lineWidth = Math.max(1, s * 0.09);
+    ctx.beginPath(); ctx.ellipse(-s * 0.2, 0, s * 0.55, s * 0.13, 0, 0, 7); ctx.fill();
+    ctx.beginPath(); ctx.arc(s * 0.42, 0, s * 0.12, 0, 7); ctx.fill();
+    ctx.beginPath(); ctx.moveTo(s * 0.5, 0); ctx.lineTo(s * 0.95, 0); ctx.stroke();
+    for (const k of [-1, 1]) for (const j of [-0.2, 0.1, 0.35]) {
+      ctx.beginPath(); ctx.moveTo(s * j, 0); ctx.lineTo(s * (j - 0.25), k * s * 0.7); ctx.lineTo(s * (j - 0.4), k * s * 0.95); ctx.stroke();
+    }
+    ctx.restore();
+  }
+
+  function draw(now) {
+    const L = lampK;
+    ctx.fillStyle = mix(...C.wall, L); ctx.fillRect(0, 0, W, H);
+    // 窗户和月亮
+    const w = win();
+    ctx.fillStyle = mix(...C.glass, L); ctx.fillRect(w.x, w.y, w.w, w.h);
+    ctx.fillStyle = '#f4f1d8'; ctx.beginPath(); ctx.arc(w.x + w.w * 0.68, w.y + w.h * 0.32, Math.min(w.w, w.h) * 0.16, 0, 7); ctx.fill();
+    ctx.fillStyle = mix(...C.glass, L); ctx.beginPath(); ctx.arc(w.x + w.w * 0.62, w.y + w.h * 0.27, Math.min(w.w, w.h) * 0.14, 0, 7); ctx.fill();
+    ctx.fillStyle = 'rgba(244,241,216,.7)';
+    [[0.2, 0.2], [0.35, 0.65], [0.85, 0.75], [0.12, 0.8]].forEach(([a, b]) => ctx.fillRect(w.x + w.w * a, w.y + w.h * b, 2, 2));
+    ctx.strokeStyle = mix(...C.frame, L); ctx.lineWidth = 6; ctx.strokeRect(w.x, w.y, w.w, w.h);
+    ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(w.x + w.w / 2, w.y); ctx.lineTo(w.x + w.w / 2, w.y + w.h); ctx.moveTo(w.x, w.y + w.h / 2); ctx.lineTo(w.x + w.w, w.y + w.h / 2); ctx.stroke();
+    // 月光
+    const poly = beamPoly();
+    if (L < 1) {
+      ctx.fillStyle = `rgba(170,190,255,${0.11 * (1 - L)})`;
+      ctx.beginPath(); poly.forEach(([x, y], i) => i ? ctx.lineTo(x, y) : ctx.moveTo(x, y)); ctx.closePath(); ctx.fill();
+    }
+    // 被子
+    ctx.fillStyle = mix(...C.blanket, L);
+    ctx.beginPath(); ctx.moveTo(0, H * 0.78); ctx.quadraticCurveTo(W * 0.45, H * 0.72, W, H * 0.84); ctx.lineTo(W, H); ctx.lineTo(0, H); ctx.closePath(); ctx.fill();
+    ctx.strokeStyle = mix(...C.stripe, L); ctx.lineWidth = 3; ctx.globalAlpha = 0.5;
+    for (let i = 1; i < 4; i++) { ctx.beginPath(); ctx.moveTo(0, H * (0.78 + i * 0.055)); ctx.quadraticCurveTo(W * 0.45, H * (0.72 + i * 0.06), W, H * (0.84 + i * 0.045)); ctx.stroke(); }
+    ctx.globalAlpha = 1;
+    drawArm(L);
+    // 包、拍红的印子、血迹
+    for (const b of bites) {
+      const grow = Math.min(1, (now - b.t) / 600);
+      ctx.fillStyle = mix(...C.bite, L);
+      ctx.beginPath(); ctx.arc(b.u * W, b.v * H, armR() * 0.28 * b.r * grow, 0, 7); ctx.fill();
+    }
+    marks = marks.filter(m => now - m.t < 4000);
+    for (const m of marks) {
+      ctx.fillStyle = `rgba(255,70,70,${0.22 * (1 - (now - m.t) / 4000) * (0.3 + L)})`;
+      ctx.beginPath(); ctx.ellipse(m.u * W, m.v * H, armR() * 0.9, armR() * 0.6, 0.3, 0, 7); ctx.fill();
+    }
+    for (const s of splats) {
+      ctx.save(); ctx.translate(s.u * W, s.v * H); ctx.rotate(s.rot);
+      ctx.fillStyle = s.red ? `rgba(200,20,30,${0.4 + 0.6 * L})` : `rgba(29,27,24,${0.3 + 0.7 * L})`;
+      ctx.beginPath(); ctx.ellipse(0, 0, 7, 4, 0, 0, 7); ctx.fill();
+      ctx.strokeStyle = '#1d1b18'; ctx.globalAlpha = 0.3 + 0.7 * L; ctx.lineWidth = 1.2;
+      for (let k = 0; k < 5; k++) { ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(Math.cos(k * 1.3) * 9, Math.sin(k * 1.3) * 6); ctx.stroke(); }
+      ctx.restore();
+    }
+    // 蚊子：开灯或者在月光里才看得见
+    for (const m of mosq) {
+      if (!m.alive) continue;
+      const inBeam = inPoly(m.u * W, m.v * H, poly);
+      const a = Math.max(L, inBeam ? 0.9 : 0);
+      if (a > 0.02) drawMosquito(m, a, inBeam);
+    }
+    // 灯光：暖色光晕
+    if (L > 0) {
+      const g = ctx.createRadialGradient(W * 0.85, H * 0.1, 10, W * 0.85, H * 0.1, W);
+      g.addColorStop(0, `rgba(255,220,150,${0.25 * L})`); g.addColorStop(1, 'rgba(255,220,150,0)');
+      ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+    }
+    // 字幕：嗡～ 出现在声音那一侧，越近越大
+    if (subs && playing) {
+      for (const m of mosq) {
+        const l = loudness(m); if (l < 0.03) continue;
+        const left = m.u < 0.5, size = 13 + 46 * l;
+        ctx.font = `900 ${size}px ui-rounded, "PingFang SC", sans-serif`;
+        ctx.textAlign = left ? 'left' : 'right';
+        ctx.fillStyle = `rgba(${L > 0.5 ? '29,27,24' : '230,232,255'},${clamp(l * 1.6 + 0.12, 0, 0.85)})`;
+        const jx = Math.sin(now / 40 + m.wob) * l * 6;
+        ctx.fillText('嗡' + '～'.repeat(1 + Math.round(l * 3)), left ? 10 + jx : W - 10 + jx, H * 0.5 + Math.sin(now / 300 + m.wob) * 20);
+      }
+    }
+    // 拍的效果
+    fx = fx.filter(f => now - f.t < 900);
+    for (const f of fx) {
+      const k = (now - f.t) / 900;
+      ctx.strokeStyle = `rgba(255,90,54,${1 - k})`; ctx.lineWidth = 3;
+      ctx.beginPath(); ctx.arc(f.x, f.y, 10 + k * 40, 0, 7); ctx.stroke();
+      ctx.font = `900 ${f.good ? 22 : 17}px ui-rounded, "PingFang SC", sans-serif`; ctx.textAlign = 'center';
+      ctx.fillStyle = f.good ? `rgba(255,90,54,${1 - k})` : `rgba(${L > 0.5 ? '29,27,24' : '246,241,231'},${1 - k})`;
+      ctx.fillText(f.text, clamp(f.x, 60, W - 60), f.y - 22 - k * 24);
+    }
+    // 暗角
+    const v = ctx.createRadialGradient(W / 2, H / 2, Math.min(W, H) * 0.3, W / 2, H / 2, Math.max(W, H) * 0.75);
+    v.addColorStop(0, 'rgba(0,0,0,0)'); v.addColorStop(1, `rgba(0,0,0,${0.45 * (1 - L)})`);
+    ctx.fillStyle = v; ctx.fillRect(0, 0, W, H);
+  }
+
+  function updateHud() {
+    $('clock').textContent = '🕚 ' + fmtClock(clockMin);
+    $('sleep').style.width = clamp(sleep, 0, 100) + '%';
+    $('sleep').style.background = sleep > 50 ? '#6c7cff' : sleep > 25 ? '#ffb020' : '#ff5a36';
+    $('left').textContent = '🦟 × ' + mosq.filter(m => m.alive).length;
+    $('bites').textContent = '包 × ' + bites.length;
+  }
+
+  let last = performance.now();
+  function loop(now) {
+    const dt = Math.min(0.05, (now - last) / 1000); last = now;
+    lampK += ((lamp ? 1 : 0) - lampK) * Math.min(1, dt * 14);
+    if (playing) {
+      clockMin += dt * 480 / NIGHT_SECONDS;
+      for (const m of mosq) if (m.alive) updateMosquito(m, dt);
+      if (lamp) sleep -= dt * 6;
+      for (const m of mosq) if (m.alive) sleep -= loudness(m) * dt * 5;
+      if (sleep <= 0) endNight(false, 'awake');
+      else if (clockMin >= 480) endNight(false, 'dawn');
+    }
+    if (ac) mosq.forEach(updateSound);
+    draw(now);
+    if (mosq.length) updateHud();
+    requestAnimationFrame(loop);
+  }
+
+  resize();
+  addEventListener('resize', resize);
+  showIntro();
+  requestAnimationFrame(loop);
+})();
+</script>
+<script src="/t.js" defer></script>
+</body>
+</html>
