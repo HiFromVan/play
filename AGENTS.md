@@ -45,7 +45,7 @@ play/
 - 改 step() 的物理参数会改变所有历史关卡和别人分享过的成绩，改之前想清楚。
 
 ## 后台与统计（不在本仓库）
-- 访问统计和后台属于全站，在主域名项目 `~/computer/personal/vmadethis`（vmadethis.com/admin）。
+- 访问统计和后台属于全站，在主域名项目 `../home`（vmadethis.com/admin）；共用规则见 `../AGENTS.md`。
 - 本仓库只负责：每个页面引用 `https://vmadethis.com/t.js`；游戏里有意义的事件用 `window.vtrack('名字')` 记录。
 - 首页和留言板有隐私说明（记录 IP，30 天删除），保留期改了要同步改文案。
 
