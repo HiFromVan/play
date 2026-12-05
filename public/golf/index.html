@@ -16,8 +16,8 @@
 <meta property="og:site_name" content="v made this">
 <meta property="og:title" content="引力高尔夫 · v made this">
 <meta property="og:description" content="每天一关的太空高尔夫：借行星的引力把球甩进洞，看看你几杆。">
-<meta property="og:url" content="https://vmadethis.com/golf/">
-<meta property="og:image" content="https://vmadethis.com/og.png">
+<meta property="og:url" content="https://play.vmadethis.com/golf/">
+<meta property="og:image" content="https://play.vmadethis.com/og.png">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="stylesheet" href="/shared.css">
 <style>
@@ -290,7 +290,7 @@
   function shareText() {
     const head = mode === 'daily' ? `引力高尔夫 #${levelNo}${replay ? '（重玩）' : ''}` : '引力高尔夫 · 练习';
     const score = shots === 1 ? '⛳ 一杆进洞！' : `⛳ ${shots} 杆${shots < PAR ? '（低于标准杆）' : shots === PAR ? '（标准杆）' : ''}`;
-    return `${head}  ${score}\n${log.map(x => OUTCOME_EMOJI[x]).join('')}\nvmadethis.com/golf`;
+    return `${head}  ${score}\n${log.map(x => OUTCOME_EMOJI[x]).join('')}\nplay.vmadethis.com/golf`;
   }
   function showResult() {
     $('r-title').textContent = shots === 1 ? '一杆进洞 🤯' : shots <= PAR ? `${shots} 杆进洞 🎉` : `${shots} 杆，进了！`;

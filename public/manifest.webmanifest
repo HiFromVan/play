@@ -1,7 +1,7 @@
 {
-  "name": "v made this",
-  "short_name": "v made this",
-  "description": "v 做的奇奇怪怪的东西：小游戏、小玩具，什么都往里放。",
+  "name": "play · v made this",
+  "short_name": "v play",
+  "description": "v 做的小游戏和小玩具。",
   "lang": "zh-CN",
   "start_url": "/",
   "scope": "/",

@@ -1,13 +1,13 @@
 {
   "$schema": "node_modules/wrangler/config-schema.json",
-  "name": "vmadethis",
+  "name": "play",
   "main": "src/worker.js",
   "compatibility_date": "2026-11-29",
   "observability": {
     "enabled": true
   },
   "routes": [
-    { "pattern": "vmadethis.com", "custom_domain": true }
+    { "pattern": "play.vmadethis.com", "custom_domain": true }
   ],
   // 静态页面在 public/；/api/* 和 /admin 交给 src/worker.js
   "assets": {

@@ -1,7 +1,7 @@
-# vmadethis · 协作规则
+# play · 协作规则
 
 ## 用途
-`vmadethis.com` 的全部内容：v 做的奇奇怪怪的东西（小游戏、小玩具、什么都往里放）。纯静态站，用 Cloudflare Workers 的静态资源托管（即新版 Cloudflare Pages）。
+`play.vmadethis.com`：v 做的小游戏和小玩具（2026-12-05 前叫 vmadethis、占用主域名，现主域名是单独的入口页仓库 `vmadethis`，旧路径由那边 301 跳转过来）。纯静态站，用 Cloudflare Workers 的静态资源托管（即新版 Cloudflare Pages）。
 
 ## 约定
 - 全程简体中文；页面文案也用中文。
@@ -14,7 +14,7 @@
 
 ## 目录
 ```
-vmadethis/
+play/
 ├── wrangler.jsonc     Cloudflare 部署配置（静态文件只上传 public/）
 ├── src/worker.js      后端：留言板接口、访问统计 /api/t、后台 /admin 和 /api/admin/*、每日清理
 ├── src/admin.html     后台页面（打包进 Worker，不放 public/，必须过门禁才返回）
@@ -47,7 +47,7 @@ vmadethis/
 - 改 step() 的物理参数会改变所有历史关卡和别人分享过的成绩，改之前想清楚。
 
 ## 后台与统计
-- 后台 `vmadethis.com/admin`：Cloudflare Access 邮箱验证码登录；Worker 再校验 Access 的 JWT（签名、iss、aud、exp）。
+- 后台 `play.vmadethis.com/admin`：Cloudflare Access 邮箱验证码登录；Worker 再校验 Access 的 JWT（签名、iss、aud、exp）。
   `ACCESS_TEAM_DOMAIN` / `ACCESS_AUD` 为空时后台一律 403（宁可打不开，不能敞开）。
 - 统计表 `events` 存完整 IP（用户决定），30 天后由 cron 自动删除；首页和留言板有隐私说明，改保留期要同步改文案。
 - 新页面记得引用 `/t.js`；游戏里有意义的事件用 `window.vtrack('名字')` 记录。

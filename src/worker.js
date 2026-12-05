@@ -1,4 +1,4 @@
-// vmadethis.com 的后端：静态页面由 public/ 提供，这里只处理 /api/* 和 /admin
+// play.vmadethis.com 的后端：静态页面由 public/ 提供，这里只处理 /api/* 和 /admin
 //
 // 公开接口：
 //   GET  /api/messages?before=<id>   最新留言，每次 50 条，before 用来翻页
