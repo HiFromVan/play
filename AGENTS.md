@@ -53,4 +53,4 @@ play/
 - 本地预览（含留言板接口和本地数据库）：
   `npx wrangler d1 execute play --local --file schema.sql` 一次，然后 `npx wrangler dev --local --port 8799 --ip 127.0.0.1`
   （8787 端口本机常被别的程序占用）
-- 部署：`env -u HTTPS_PROXY -u https_proxy npx wrangler deploy`（只上传 `public/`；私有文件绝不能放进 `public/`）
+- 部署：推送到 GitHub 的 main 分支，Cloudflare Workers Builds 自动构建上线（2026-12-05 起）。本机 `npx wrangler deploy` 仍可用作应急。
