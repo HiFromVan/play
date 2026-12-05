@@ -7,7 +7,7 @@
 - 全程简体中文；页面文案也用中文。
 - 网站文件只放 `public/`。每个东西一个目录，自带 `index.html`，不依赖构建工具，打开就能跑；共用样式只放 `shared.css`。
 - 新加一个东西：建目录 → 页面左上角放 `<a class="back" href="/">` 返回按钮 → 在根目录 `index.html` 的 `ITEMS` 里加一行（type 用 game / toy / other）。
-- 每个页面 `<head>` 都要有：apple-touch-icon、manifest、theme-color、apple-mobile-web-app-title（= 主屏幕上显示的名字）、og:* 分享信息（照抄已有页面）；`</body>` 前引用 `/t.js`。
+- 每个页面 `<head>` 都要有：apple-touch-icon、manifest、theme-color、apple-mobile-web-app-title（= 主屏幕上显示的名字）、og:* 分享信息（照抄已有页面）；`</body>` 前引用全站统计脚本 `<script src="https://vmadethis.com/t.js" defer></script>`。
 - 手机端：键盘提示包在 `<span class="kbd-only">` 里（触屏设备自动隐藏）；用 iPhone 尺寸检查不横向溢出。
 - 风格：米白底 `#f6f1e7`、墨黑 `#1d1b18`、橙红 `#ff5a36`，粗黑描边加硬阴影。
 - 要同时能用鼠标、键盘、手机触屏玩。
@@ -16,12 +16,10 @@
 ```
 play/
 ├── wrangler.jsonc     Cloudflare 部署配置（静态文件只上传 public/）
-├── src/worker.js      后端：留言板接口、访问统计 /api/t、后台 /admin 和 /api/admin/*、每日清理
-├── src/admin.html     后台页面（打包进 Worker，不放 public/，必须过门禁才返回）
-├── schema.sql         D1 数据库表结构
+├── src/worker.js      后端：只有留言板接口
+├── schema.sql         D1 数据库 play 的表结构（只有留言 messages）
 └── public/            网站本体：这里的所有文件都会公开
     ├── index.html     首页：所有东西的卡片入口
-    ├── t.js           访问统计脚本：每个页面都要引用 <script src="/t.js" defer></script>
     ├── shared.css     共用样式（含手机端规则）
     ├── icon.svg / favicon.svg / icon-maskable.svg   Logo 源文件（橙底 + 米白描黑的 v + 小星星）
     ├── *.png          由 Logo 渲染的图标：apple-touch-icon(180)、icon-192/512、icon-maskable-512、favicon-32；og.png 是分享预览图
@@ -38,7 +36,7 @@ play/
 ```
 
 ## 留言板
-- 公开接口只有 `GET /api/messages`、`POST /api/messages`；删留言在后台里做。
+- 公开接口只有 `GET /api/messages`、`POST /api/messages`；看和删留言在主域名后台（vmadethis.com/admin）里做。
 - 防刷：同一 IP 30 秒一条、一天 20 条；只存加盐后的 IP 哈希；隐藏字段 `website` 拦机器人。
 - 页面上一律用 textContent 渲染留言，不能改成 innerHTML。
 
@@ -46,15 +44,13 @@ play/
 - 关卡生成和 step() 只能用加减乘除和 Math.sqrt（不能用 sin/cos/hypot），否则不同设备可能生成不同的“每日关卡”。
 - 改 step() 的物理参数会改变所有历史关卡和别人分享过的成绩，改之前想清楚。
 
-## 后台与统计
-- 后台 `play.vmadethis.com/admin`：Cloudflare Access 邮箱验证码登录；Worker 再校验 Access 的 JWT（签名、iss、aud、exp）。
-  `ACCESS_TEAM_DOMAIN` / `ACCESS_AUD` 为空时后台一律 403（宁可打不开，不能敞开）。
-- 统计表 `events` 存完整 IP（用户决定），30 天后由 cron 自动删除；首页和留言板有隐私说明，改保留期要同步改文案。
-- 新页面记得引用 `/t.js`；游戏里有意义的事件用 `window.vtrack('名字')` 记录。
-- 本地调试后台：`.dev.vars` 里 `DEV_ADMIN=1`（已 gitignore，线上绝不能设置）。
+## 后台与统计（不在本仓库）
+- 访问统计和后台属于全站，在主域名项目 `~/computer/personal/vmadethis`（vmadethis.com/admin）。
+- 本仓库只负责：每个页面引用 `https://vmadethis.com/t.js`；游戏里有意义的事件用 `window.vtrack('名字')` 记录。
+- 首页和留言板有隐私说明（记录 IP，30 天删除），保留期改了要同步改文案。
 
 ## 命令
 - 本地预览（含留言板接口和本地数据库）：
-  `npx wrangler d1 execute vmadethis --local --file schema.sql` 一次，然后 `npx wrangler dev --local --port 8799 --ip 127.0.0.1`
+  `npx wrangler d1 execute play --local --file schema.sql` 一次，然后 `npx wrangler dev --local --port 8799 --ip 127.0.0.1`
   （8787 端口本机常被别的程序占用）
 - 部署：`env -u HTTPS_PROXY -u https_proxy npx wrangler deploy`（只上传 `public/`；私有文件绝不能放进 `public/`）
