@@ -1,21 +1,21 @@
 <!DOCTYPE html>
-<html lang="zh-CN">
+<html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
-<title>叮咚格子 · v made this</title>
-<meta name="description" content="点亮格子，编一段自己的小曲。怎么点都好听，还能发链接给朋友听。">
+<title>Ding Grid · v made this</title>
+<meta name="description" content="Light up cells to write your own little tune. It always sounds nice, and you can share it as a link.">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎹</text></svg>">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link rel="manifest" href="/manifest.webmanifest">
 <meta name="theme-color" content="#f6f1e7">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="叮咚格子">
+<meta name="apple-mobile-web-app-title" content="Ding Grid">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="v made this">
-<meta property="og:title" content="叮咚格子 · v made this">
-<meta property="og:description" content="点亮格子，编一段自己的小曲。怎么点都好听，还能发链接给朋友听。">
+<meta property="og:title" content="Ding Grid · v made this">
+<meta property="og:description" content="Light up cells to write your own little tune. It always sounds nice, and you can share it as a link.">
 <meta property="og:url" content="https://play.vmadethis.com/beats/">
 <meta property="og:image" content="https://play.vmadethis.com/og.png">
 <meta name="twitter:card" content="summary_large_image">
@@ -41,27 +41,27 @@
 </head>
 <body>
   <a class="back" href="/">← <span class="v">v</span> made this</a>
-  <h1 class="page-title">叮咚格子 🎹</h1>
+  <h1 class="page-title">Ding Grid 🎹</h1>
   <div class="stage">
     <canvas id="cv"></canvas>
-    <div class="tap" id="tap"><span>▶ 点我开始</span></div>
+    <div class="tap" id="tap"><span>▶ Tap to start</span></div>
   </div>
   <div class="toolbar">
-    <button class="btn" id="play">▶ 播放</button>
-    <button class="btn" id="voice">音色：叮</button>
-    <button class="btn" id="random">🎲 随机一首</button>
-    <button class="btn" id="clear">清空</button>
-    <button class="btn" id="share">🔗 复制链接</button>
+    <button class="btn" id="play">▶ Play</button>
+    <button class="btn" id="voice">Sound: Ding</button>
+    <button class="btn" id="random">🎲 Random tune</button>
+    <button class="btn" id="clear">Clear</button>
+    <button class="btn" id="share">🔗 Copy link</button>
   </div>
   <div class="toolbar">
-    <label>速度 <input type="range" id="bpm" min="60" max="180" value="108"> <span id="bpmv">108</span></label>
-    <label>摇摆 <input type="range" id="swing" min="0" max="60" value="0"></label>
+    <label>Tempo <input type="range" id="bpm" min="60" max="180" value="108"> <span id="bpmv">108</span></label>
+    <label>Swing <input type="range" id="swing" min="0" max="60" value="0"></label>
   </div>
-  <p class="hint">上面 10 行是音符，越往上越高；下面 3 行是鼓：踩镲、军鼓、底鼓<br>点或拖着画<span class="kbd-only"> · <kbd>空格</kbd> 播放/暂停 · <kbd>R</kbd> 随机 · <kbd>C</kbd> 清空</span><span class="touch-only"> · 没声音的话把音量调大</span></p>
+  <p class="hint">The top 10 rows are notes, higher toward the top; the bottom 3 rows are drums: hi-hat, snare, kick<br>Tap or drag to draw<span class="kbd-only"> · <kbd>Space</kbd> play/pause · <kbd>R</kbd> random · <kbd>C</kbd> clear</span><span class="touch-only"> · no sound? Turn up the volume</span></p>
   <details>
-    <summary>为什么怎么点都好听？</summary>
-    音符只用了五个音：do re mi sol la（五声音阶），把容易“打架”的 fa 和 si 去掉了。所以随便几个音叠在一起都不会难听，很多民歌和儿歌也是这样写的。<br>
-    整段是 16 格，一格是一个十六分音符，4 格是一拍。画好以后点“复制链接”，整首曲子就编码在链接里，发给朋友打开就能听到。
+    <summary>Why does it always sound nice?</summary>
+    The notes use only five pitches — do re mi sol la (the pentatonic scale) — leaving out fa and ti, which tend to clash. So any combination sounds fine; lots of folk songs and nursery rhymes are written this way.<br>
+    A loop is 16 steps: each step is a sixteenth note, 4 steps make a beat. Hit “Copy link” and the whole tune is encoded in the URL — a friend just opens it to listen.
   </details>
   <div class="toast" id="toast"></div>
 
@@ -73,7 +73,7 @@
   const NOTES = [79, 76, 74, 72, 69, 67, 64, 62, 60, 57];
   const DRUMS = ['hat', 'snare', 'kick'];
   const ROWS = NOTES.length + DRUMS.length;
-  const VOICES = [['ding', '叮'], ['chip', '八位机'], ['wood', '木琴'], ['pluck', '拨弦']];
+  const VOICES = [['ding', 'Ding'], ['chip', 'Chiptune'], ['wood', 'Marimba'], ['pluck', 'Pluck']];
   let grid = new Uint8Array(ROWS * STEPS);
   let voice = 0;
   const at = (r, s) => r * STEPS + s;
@@ -233,7 +233,7 @@
       clearInterval(timer); timer = null; queue.length = 0; curStep = -1;
     }
     playing = v;
-    playBtn.textContent = v ? '⏸ 暂停' : '▶ 播放';
+    playBtn.textContent = v ? '⏸ Pause' : '▶ Play';
     playBtn.classList.toggle('on', v);
     tapEl.classList.add('hide');
   }
@@ -353,7 +353,7 @@
   }
 
   const playBtn = document.getElementById('play'), voiceBtn = document.getElementById('voice');
-  const showVoice = () => voiceBtn.textContent = '音色：' + VOICES[voice][1];
+  const showVoice = () => voiceBtn.textContent = 'Sound: ' + VOICES[voice][1];
   playBtn.onclick = () => setPlaying(!playing);
   voiceBtn.onclick = () => {
     voice = (voice + 1) % VOICES.length; showVoice(); saveHash();
@@ -364,8 +364,8 @@
   document.getElementById('share').onclick = async () => {
     const url = location.origin + location.pathname + '#' + encode();
     history.replaceState(null, '', '#' + encode());
-    try { await navigator.clipboard.writeText(url); toast('链接已复制，发给朋友听听 🎶'); }
-    catch (e) { prompt('复制这个链接：', url); }
+    try { await navigator.clipboard.writeText(url); toast('Link copied — send it to a friend 🎶'); }
+    catch (e) { prompt('Copy this link:', url); }
   };
   const bpmV = document.getElementById('bpmv');
   bpmEl.oninput = () => { bpmV.textContent = bpmEl.value; saveHash(); };
@@ -379,7 +379,7 @@
   // 切到后台时停掉，免得回来时一下子补放一堆
   document.addEventListener('visibilitychange', () => { if (document.hidden && playing) setPlaying(false); });
 
-  if (decode(location.hash)) tapEl.querySelector('span').textContent = '▶ 听听朋友编的曲子';
+  if (decode(location.hash)) tapEl.querySelector('span').textContent = '▶ Listen to a friend\'s tune';
   else demo();
   bpmV.textContent = bpmEl.value; showVoice();
   resize(); addEventListener('resize', resize);

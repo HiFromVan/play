@@ -1,8 +1,8 @@
 {
   "name": "play · v made this",
   "short_name": "v play",
-  "description": "v 做的小游戏和小玩具。",
-  "lang": "zh-CN",
+  "description": "Small games and toys made by v.",
+  "lang": "en",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",

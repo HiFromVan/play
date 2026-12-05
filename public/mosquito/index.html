@@ -1,21 +1,21 @@
 <!DOCTYPE html>
-<html lang="zh-CN">
+<html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
-<title>夏夜灭蚊 · v made this</title>
-<meta name="description" content="关了灯，蚊子来了。戴上耳机，听声音拍死它。嗡嗡声停下的时候……它可能正在咬你。">
+<title>Mosquito Night · v made this</title>
+<meta name="description" content="Lights out, and here comes a mosquito. Put on headphones and swat it by sound. When the buzzing stops… it may be biting you.">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🦟</text></svg>">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link rel="manifest" href="/manifest.webmanifest">
 <meta name="theme-color" content="#f6f1e7">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="夏夜灭蚊">
+<meta name="apple-mobile-web-app-title" content="Mosquito Night">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="v made this">
-<meta property="og:title" content="夏夜灭蚊 · v made this">
-<meta property="og:description" content="关了灯，蚊子来了。戴上耳机，听声音拍死它。嗡嗡声停下的时候……它可能正在咬你。">
+<meta property="og:title" content="Mosquito Night · v made this">
+<meta property="og:description" content="Lights out, and here comes a mosquito. Put on headphones and swat it by sound. When the buzzing stops… it may be biting you.">
 <meta property="og:url" content="https://play.vmadethis.com/mosquito/">
 <meta property="og:image" content="https://play.vmadethis.com/og.png">
 <meta name="twitter:card" content="summary_large_image">
@@ -49,26 +49,26 @@
   <a class="back" href="/">← <span class="v">v</span> made this</a>
   <div class="hud">
     <span id="clock">🕚 23:00</span>
-    <span>睡意 <span class="meter"><i id="sleep"></i></span></span>
+    <span>Sleepy <span class="meter"><i id="sleep"></i></span></span>
     <span id="left">🦟 × 1</span>
-    <span id="bites">包 × 0</span>
+    <span id="bites">Bites × 0</span>
   </div>
   <div class="stage" id="stage">
     <canvas id="cv"></canvas>
     <div class="overlay" id="overlay"></div>
   </div>
   <div class="toolbar">
-    <button class="btn" id="lamp">💡 开灯</button>
-    <button class="btn on" id="subs">字幕：开</button>
+    <button class="btn" id="lamp">💡 Light on</button>
+    <button class="btn on" id="subs">Captions: on</button>
   </div>
-  <p class="hint">在黑暗里点哪就拍哪<span class="kbd-only"> · <kbd>空格</kbd> 开灯/关灯</span><br>🎧 戴耳机玩，能听出蚊子在左边还是右边、离你多近</p>
+  <p class="hint">Tap anywhere in the dark to swat there<span class="kbd-only"> · <kbd>Space</kbd> toggles the light</span><br>🎧 Play with headphones to hear whether it is left or right, and how close</p>
   <details>
-    <summary>几个小诀窍</summary>
-    · 声音越大越尖，它就离你越近，这时候拍中的机会也最大。<br>
-    · 它飞过窗户照进来的那道月光时，能看见一下。<br>
-    · 嗡嗡声突然没了，多半是落在你胳膊上开饭了。这时候开灯，它就在胳膊上，一巴掌下去。<br>
-    · 开着灯它会躲到墙上不动，你也会越来越清醒。灯别开太久。<br>
-    · 拍空会把它吓跑，拍在自己胳膊上……很疼。
+    <summary>A few tips</summary>
+    · The louder and higher the buzz, the closer it is — that is your best chance to hit it.<br>
+    · You can glimpse it when it flies through the moonlight from the window.<br>
+    · If the buzzing suddenly stops, it has probably landed on your arm for dinner. Turn on the light and slap it right there.<br>
+    · With the light on it hides still on the wall, and you get more and more awake. Do not leave the light on too long.<br>
+    · Missing scares it off. Slapping your own arm… hurts.
   </details>
 
 <script>
@@ -282,7 +282,7 @@
       hitOne.buzz.out.gain.setTargetAtTime(0, ac.currentTime, 0.01);
       splats.push({ u: px / W, v: py / H, red: hitOne.fed, onArm, rot: rand(0, 6.28) });
       slapSound(true);
-      fx.push({ x: px, y: py, t: performance.now(), text: hitOne.fed ? '啪！（你的血）' : '啪！', good: true });
+      fx.push({ x: px, y: py, t: performance.now(), text: hitOne.fed ? 'Splat! (your blood)' : 'Splat!', good: true });
       window.vtrack && vtrack('打死蚊子');
       if (mosq.every(m => !m.alive)) setTimeout(() => endNight(true), 900);
       return;
@@ -291,10 +291,10 @@
     if (onArm) {
       selfSlaps++; sleep -= 5;
       marks.push({ u: px / W, v: py / H, t: performance.now() });
-      fx.push({ x: px, y: py, t: performance.now(), text: ['嘶——', '打到自己了', '疼！', '……'][Math.random() * 4 | 0] });
+      fx.push({ x: px, y: py, t: performance.now(), text: ['Ouch—', 'Hit yourself', 'Ow!', '…'][Math.random() * 4 | 0] });
     } else {
       sleep -= 2;
-      fx.push({ x: px, y: py, t: performance.now(), text: '啪' });
+      fx.push({ x: px, y: py, t: performance.now(), text: 'Slap' });
     }
     // 拍空会吓到附近的蚊子
     for (const m of mosq) {
@@ -311,11 +311,11 @@
 
   function setLamp(v) {
     lamp = v;
-    $('lamp').textContent = v ? '🌙 关灯' : '💡 开灯';
+    $('lamp').textContent = v ? '🌙 Light off' : '💡 Light on';
     $('lamp').classList.toggle('on', v);
   }
   $('lamp').onclick = () => { if (!playing) return; setLamp(!lamp); click(); };
-  $('subs').onclick = () => { subs = !subs; $('subs').textContent = '字幕：' + (subs ? '开' : '关'); $('subs').classList.toggle('on', subs); };
+  $('subs').onclick = () => { subs = !subs; $('subs').textContent = 'Captions: ' + (subs ? 'on' : 'off'); $('subs').classList.toggle('on', subs); };
   addEventListener('keydown', e => {
     if (e.code === 'Space') { e.preventDefault(); if (playing) { setLamp(!lamp); click(); } else if (!overlay.classList.contains('hide')) overlay.querySelector('.btn')?.click(); }
   });
@@ -330,19 +330,19 @@
     let html;
     if (win) {
       const left = 480 - clockMin, hrs = Math.floor(left / 60), mins = Math.floor(left % 60);
-      const q = sleep >= 70 && bites.length === 0 ? '完美的一晚 ✨' : sleep >= 50 ? '还行，能睡' : sleep >= 25 ? '睡是睡着了，明天会很困' : '勉强睡着，明天是一具行尸走肉';
-      html = `<h2>💤 第 ${night} 晚 · 睡着了</h2>
-        <p class="big">${fmtClock(clockMin)} 入睡，还能睡 ${hrs} 小时 ${mins} 分</p>
-        <p>身上 ${bites.length} 个包 · 拍了自己 ${selfSlaps} 下 · 剩余睡意 ${Math.max(0, Math.round(sleep))}<br>${q}</p>
-        <button class="btn" id="next">下一晚（${Math.min(night + 1, 5)} 只蚊子）</button>
-        <button class="sub" id="again">这一晚再来一次</button>`;
+      const q = sleep >= 70 && bites.length === 0 ? 'A perfect night ✨' : sleep >= 50 ? 'Not bad, you will get some rest' : sleep >= 25 ? 'You fell asleep, but tomorrow will be rough' : 'Barely asleep. Tomorrow you are a zombie';
+      html = `<h2>💤 Night ${night} · asleep</h2>
+        <p class="big">Asleep at ${fmtClock(clockMin)}, with ${hrs}h ${mins}m left to sleep</p>
+        <p>${bites.length} bites · slapped yourself ${selfSlaps} times · sleepiness left ${Math.max(0, Math.round(sleep))}<br>${q}</p>
+        <button class="btn" id="next">Next night (${Math.min(night + 1, 5)} mosquitoes)</button>
+        <button class="sub" id="again">Replay this night</button>`;
       if (ac) [523, 659, 784, 1047].forEach((f, i) => beep(f, i * 0.18, 0.5, 0.08, 'sine'));
       window.vtrack && vtrack('第' + night + '晚睡着');
     } else {
-      html = `<h2>${reason === 'awake' ? '😩 彻底清醒了' : '⏰ 天亮了'}</h2>
-        <p class="big">${reason === 'awake' ? '算了，起来刷手机吧。' : '闹钟响了，你一晚上都在打蚊子。'}</p>
-        <p>第 ${night} 晚 · 拍死 ${kills} 只，还剩 ${mosq.filter(m => m.alive).length} 只<br>身上 ${bites.length} 个包 · 拍了自己 ${selfSlaps} 下</p>
-        <button class="btn" id="again">再来一晚</button>`;
+      html = `<h2>${reason === 'awake' ? '😩 Wide awake' : '⏰ Morning already'}</h2>
+        <p class="big">${reason === 'awake' ? 'Forget it, time to scroll your phone.' : 'The alarm rings. You spent the whole night fighting mosquitoes.'}</p>
+        <p>Night ${night} · killed ${kills}, ${mosq.filter(m => m.alive).length} left<br>${bites.length} bites · slapped yourself ${selfSlaps} times</p>
+        <button class="btn" id="again">Try the night again</button>`;
       if (ac && reason !== 'awake') [0, 0.25, 0.5, 1, 1.25, 1.5].forEach(t => beep(1800, t, 0.12, 0.1));
       window.vtrack && vtrack('第' + night + '晚失败');
     }
@@ -352,11 +352,11 @@
     $('again').onclick = startNight;
   }
   function showIntro() {
-    overlay.innerHTML = `<h2>🦟 夏夜灭蚊</h2>
-      <p>夏天，半夜，关了灯。<br>耳边传来熟悉的声音……</p>
-      <p class="big">🎧 戴上耳机，听声音找到它，点一下拍死它。<br>声音停了？它可能正在咬你。</p>
-      <button class="btn" id="go">关灯睡觉 · 第 ${night} 晚</button>
-      ${night > 1 ? '<button class="sub" id="reset">从第 1 晚重新开始</button>' : ''}`;
+    overlay.innerHTML = `<h2>🦟 Mosquito Night</h2>
+      <p>Summer. Midnight. Lights out.<br>Then that familiar sound by your ear…</p>
+      <p class="big">🎧 Put on headphones, find it by sound, tap to swat it.<br>The sound stopped? It may be biting you.</p>
+      <button class="btn" id="go">Lights out · night ${night}</button>
+      ${night > 1 ? '<button class="sub" id="reset">Start over from night 1</button>' : ''}`;
     $('go').onclick = startNight;
     if ($('reset')) $('reset').onclick = () => { night = 1; localStorage.setItem('mosquito-night', 1); showIntro(); };
   }
@@ -470,7 +470,7 @@
         ctx.textAlign = left ? 'left' : 'right';
         ctx.fillStyle = `rgba(${L > 0.5 ? '29,27,24' : '230,232,255'},${clamp(l * 1.6 + 0.12, 0, 0.85)})`;
         const jx = Math.sin(now / 40 + m.wob) * l * 6;
-        ctx.fillText('嗡' + '～'.repeat(1 + Math.round(l * 3)), left ? 10 + jx : W - 10 + jx, H * 0.5 + Math.sin(now / 300 + m.wob) * 20);
+        ctx.fillText('bz' + 'z'.repeat(1 + Math.round(l * 3)), left ? 10 + jx : W - 10 + jx, H * 0.5 + Math.sin(now / 300 + m.wob) * 20);
       }
     }
     // 拍的效果
@@ -494,7 +494,7 @@
     $('sleep').style.width = clamp(sleep, 0, 100) + '%';
     $('sleep').style.background = sleep > 50 ? '#6c7cff' : sleep > 25 ? '#ffb020' : '#ff5a36';
     $('left').textContent = '🦟 × ' + mosq.filter(m => m.alive).length;
-    $('bites').textContent = '包 × ' + bites.length;
+    $('bites').textContent = 'Bites × ' + bites.length;
   }
 
   let last = performance.now();

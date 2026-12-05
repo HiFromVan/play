@@ -1,21 +1,21 @@
 <!DOCTYPE html>
-<html lang="zh-CN">
+<html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
-<title>生命游戏 · v made this</title>
-<meta name="description" content="画几个格子，看它们按四条规则自己活下去。">
+<title>Game of Life · v made this</title>
+<meta name="description" content="Draw a few cells and watch them live on by four simple rules.">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🦠</text></svg>">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link rel="manifest" href="/manifest.webmanifest">
 <meta name="theme-color" content="#f6f1e7">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="生命游戏">
+<meta name="apple-mobile-web-app-title" content="Game of Life">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="v made this">
-<meta property="og:title" content="生命游戏 · v made this">
-<meta property="og:description" content="画几个格子，看它们按四条规则自己活下去。">
+<meta property="og:title" content="Game of Life · v made this">
+<meta property="og:description" content="Draw a few cells and watch them live on by four simple rules.">
 <meta property="og:url" content="https://play.vmadethis.com/life/">
 <meta property="og:image" content="https://play.vmadethis.com/og.png">
 <meta name="twitter:card" content="summary_large_image">
@@ -32,23 +32,23 @@
 </head>
 <body>
   <a class="back" href="/">← <span class="v">v</span> made this</a>
-  <h1 class="page-title">生命游戏 🦠</h1>
+  <h1 class="page-title">Game of Life 🦠</h1>
   <div class="stats" id="stats"></div>
   <div class="stage"><canvas id="cv"></canvas></div>
   <div class="toolbar">
-    <button class="btn on" id="play">⏸ 暂停</button>
-    <button class="btn" id="step">单步</button>
-    <button class="btn" id="random">🎲 随机</button>
-    <button class="btn" id="gun">🔫 滑翔机枪</button>
-    <button class="btn" id="clear">清空</button>
-    <label>速度 <input type="range" id="speed" min="1" max="60" value="15"></label>
+    <button class="btn on" id="play">⏸ Pause</button>
+    <button class="btn" id="step">Step</button>
+    <button class="btn" id="random">🎲 Random</button>
+    <button class="btn" id="gun">🔫 Glider gun</button>
+    <button class="btn" id="clear">Clear</button>
+    <label>Speed <input type="range" id="speed" min="1" max="60" value="15"></label>
   </div>
-  <p class="hint">在格子上点或拖着画<span class="kbd-only"> · <kbd>空格</kbd> 开始/暂停 · <kbd>N</kbd> 单步 · <kbd>C</kbd> 清空</span></p>
+  <p class="hint">Tap or drag on the grid to draw<span class="kbd-only"> · <kbd>Space</kbd> start/pause · <kbd>N</kbd> step · <kbd>C</kbd> clear</span></p>
   <details>
-    <summary>规则就四条</summary>
-    每个格子看身边 8 个邻居：<br>
-    ① 活格子邻居少于 2 个 → 孤单死掉；② 有 2～3 个 → 活下去；③ 超过 3 个 → 挤死；④ 空格子正好有 3 个邻居 → 长出一个新的。<br>
-    就这么简单，却能长出会飞的“滑翔机”、会不停发射滑翔机的“枪”，甚至能在里面搭出一台计算机。1970 年由数学家约翰·康威发明。
+    <summary>Just four rules</summary>
+    Each cell looks at its 8 neighbours:<br>
+    ① a live cell with fewer than 2 neighbours dies of loneliness; ② with 2–3 it lives on; ③ with more than 3 it dies of overcrowding; ④ an empty cell with exactly 3 neighbours comes alive.<br>
+    That is all — yet it grows flying “gliders”, “guns” that keep firing gliders, and you can even build a computer inside it. Invented by mathematician John Conway in 1970.
   </details>
 
 <script>
@@ -110,7 +110,7 @@
       ctx.fillStyle = `rgb(${NEW.map((c, j) => Math.round(c + (OLD[j] - c) * k)).join(',')})`;
       ctx.fillRect((i % COLS) * CELL + 1, Math.floor(i / COLS) * CELL + 1, CELL - 1, CELL - 1);
     }
-    document.getElementById('stats').textContent = `第 ${gen} 代 · 活着 ${pop} 个`;
+    document.getElementById('stats').textContent = `Generation ${gen} · ${pop} alive`;
   }
 
   // 画格子：按下时决定是“画”还是“擦”，拖动时保持一致
@@ -133,7 +133,7 @@
   addEventListener('pointerup', () => painting = false);
 
   const playBtn = document.getElementById('play');
-  function setRunning(v) { running = v; playBtn.textContent = v ? '⏸ 暂停' : '▶ 开始'; playBtn.classList.toggle('on', v); }
+  function setRunning(v) { running = v; playBtn.textContent = v ? '⏸ Pause' : '▶ Start'; playBtn.classList.toggle('on', v); }
   playBtn.onclick = () => setRunning(!running);
   document.getElementById('step').onclick = () => { setRunning(false); step(); };
   document.getElementById('random').onclick = randomize;

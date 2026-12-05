@@ -4,7 +4,7 @@
 `play.vmadethis.com`：v 做的小游戏和小玩具（2026-12-05 前叫 vmadethis、占用主域名，现主域名是单独的入口页仓库 `vmadethis`，旧路径由那边 301 跳转过来）。纯静态站，用 Cloudflare Workers 的静态资源托管（即新版 Cloudflare Pages）。
 
 ## 约定
-- 全程简体中文；页面文案也用中文。
+- 和用户沟通、写文档用简体中文；页面文案用英文（网站对外以英文为主，见上层 ../AGENTS.md）。作品英文名和 home/public/projects.json 保持一致。
 - 网站文件只放 `public/`。每个东西一个目录，自带 `index.html`，不依赖构建工具，打开就能跑；共用样式只放 `shared.css`。
 - 新加一个东西：建目录 → 页面左上角放 `<a class="back" href="/">` 返回按钮 → 在根目录 `index.html` 的 `ITEMS` 里加一行（type 用 game / toy / other）。
 - 每个页面 `<head>` 都要有：apple-touch-icon、manifest、theme-color、apple-mobile-web-app-title（= 主屏幕上显示的名字）、og:* 分享信息（照抄已有页面）；`</body>` 前引用全站统计脚本 `<script src="https://vmadethis.com/t.js" defer></script>`。
@@ -47,7 +47,8 @@ play/
 ## 后台与统计（不在本仓库）
 - 访问统计和后台属于全站，在主域名项目 `../home`（vmadethis.com/admin）；共用规则见 `../AGENTS.md`。
 - 本仓库只负责：每个页面引用 `https://vmadethis.com/t.js`；游戏里有意义的事件用 `window.vtrack('名字')` 记录。
-- 首页和留言板有隐私说明（记录 IP，30 天删除），保留期改了要同步改文案。
+- 首页和留言板有英文隐私说明（记录 IP，30 天删除），保留期改了要同步改文案。
+- `window.vtrack('名字')` 的事件名是给后台看的，保持中文，不用翻译。
 
 ## 命令
 - 本地预览（含留言板接口和本地数据库）：

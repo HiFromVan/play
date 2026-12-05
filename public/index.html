@@ -1,10 +1,10 @@
 <!DOCTYPE html>
-<html lang="zh-CN">
+<html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>play · v made this</title>
-<meta name="description" content="v 做的小游戏和小玩具。">
+<meta name="description" content="Small games and toys made by v.">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="icon" href="/favicon-32.png" sizes="32x32" type="image/png">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
@@ -16,7 +16,7 @@
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="v made this">
 <meta property="og:title" content="play · v made this">
-<meta property="og:description" content="v 做的小游戏和小玩具。">
+<meta property="og:description" content="Small games and toys made by v.">
 <meta property="og:url" content="https://play.vmadethis.com/">
 <meta property="og:image" content="https://play.vmadethis.com/og.png">
 <meta name="twitter:card" content="summary_large_image">
@@ -66,36 +66,37 @@
 </style>
 </head>
 <body>
-<a class="gh" href="https://github.com/HiFromVan/play" aria-label="GitHub 源码" title="源码"><svg viewBox="0 0 16 16" width="22" height="22" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg></a>
+<a class="gh" href="https://github.com/HiFromVan/play" aria-label="Source on GitHub" title="Source"><svg viewBox="0 0 16 16" width="22" height="22" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg></a>
   <header>
     <img class="logo" src="/favicon.svg" alt="" width="76" height="76">
     <h1><span class="v">v</span> made this</h1>
-    <p class="sub"><b>play</b> · v 做的小游戏和小玩具</p>
+    <p class="sub"><b>play</b> · small games and toys by v</p>
   </header>
 
   <div class="toolbar filters" id="filters"></div>
   <main class="grid" id="grid"></main>
 
   <footer>
-    共 <span id="count"></span> 个，还在慢慢加<br>
-    <a href="https://vmadethis.com">v made this</a> · 2026 · 还有一个关于意识的研究：<a href="https://becoming.vmadethis.com">becoming</a>
-    <br><span class="privacy">本站会记录访问日志（含 IP、大致地区、设备），只用于统计和防刷，30 天后自动删除。</span>
+    <span id="count"></span> so far, more on the way<br>
+    <a href="https://vmadethis.com">v made this</a> · 2026 · also: <a href="https://becoming.vmadethis.com">becoming</a>, a research project on consciousness
+    <br><span class="privacy">This site keeps access logs (including IP, approximate location and device) for stats and abuse prevention only. They are deleted automatically after 30 days.</span>
   </footer>
 
 <script>
   // 新加一个东西：在这里加一行，再在仓库里建对应的目录
   const ITEMS = [
-    { path: '/golf/',     icon: '⛳', name: '引力高尔夫', type: 'game', desc: '每天一关，全世界同一关。借行星的引力把球甩进洞，比比谁杆数少。' },
-    { path: '/hehe/',     icon: '🧩', name: '合合',       type: 'game', desc: '滑动合并。数字、斐波那契、交通工具进化、生物进化，六种玩法。' },
-    { path: '/mosquito/', icon: '🦟', name: '夏夜灭蚊',   type: 'game', desc: '关了灯，蚊子来了。戴上耳机听声音拍它。嗡嗡声停了？它在咬你。' },
-    { path: '/van/',      icon: '🚐', name: '小面包车',   type: 'game', desc: '开着印了 v 的面包车一直跑，跳过路障，别撞鸟。' },
-    { path: '/beats/',    icon: '🎹', name: '叮咚格子',   type: 'toy',  desc: '点亮格子编一段小曲，怎么点都好听，还能发链接给朋友听。' },
-    { path: '/gravity/',  icon: '🪐', name: '引力弹弓',   type: 'toy',  desc: '拖一下扔出行星，看它绕着太阳转，或者一头撞上去。' },
-    { path: '/life/',     icon: '🦠', name: '生命游戏',   type: 'toy',  desc: '画几个格子，看它们按四条规则自己活下去。' },
-    { path: '/patterns/', icon: '🐆', name: '斑纹生成器', type: 'toy',  desc: '两种化学物质互相反应，长出豹纹、斑马纹和珊瑚。' },
-    { path: '/guestbook/', icon: '📝', name: '留言板',    type: 'other', desc: '路过的话，留张便利贴吧。' },
+    { path: '/golf/',     icon: '⛳', name: 'Gravity Golf', type: 'game', desc: 'One hole a day, the same for everyone. Slingshot the ball around planets into the hole in as few shots as you can.' },
+    { path: '/hehe/',     icon: '🧩', name: 'Merge', type: 'game', desc: 'Slide and merge. Numbers, Fibonacci, vehicle evolution, life evolution — six modes.' },
+    { path: '/mosquito/', icon: '🦟', name: 'Mosquito Night', type: 'game', desc: 'Lights out, here comes a mosquito. Put on headphones and swat it by sound. Buzzing stopped? It is biting you.' },
+    { path: '/van/',      icon: '🚐', name: 'Little Van', type: 'game', desc: 'Keep the v van rolling. Jump the roadblocks, dodge the birds.' },
+    { path: '/beats/',    icon: '🎹', name: 'Ding Grid', type: 'toy', desc: 'Light up cells to make a little tune. It always sounds nice, and you can share it as a link.' },
+    { path: '/gravity/',  icon: '🪐', name: 'Gravity Slingshot', type: 'toy', desc: 'Drag to fling a planet and watch it orbit the sun — or crash into it.' },
+    { path: '/life/',     icon: '🦠', name: 'Game of Life', type: 'toy', desc: 'Draw a few cells and watch them live on by four simple rules.' },
+    { path: '/patterns/', icon: '🐆', name: 'Pattern Maker', type: 'toy', desc: 'Two chemicals react and grow leopard spots, zebra stripes and coral.' },
+    { path: '/guestbook/', icon: '📝', name: 'Guestbook', type: 'other', desc: 'Passing by? Leave a sticky note.' },
   ];
-  const TYPES = { all: '全部', game: '游戏', toy: '玩具', other: '其他' };
+  const TYPES = { all: 'All', game: 'Games', toy: 'Toys', other: 'Other' };   // 筛选按钮
+  const TAGS = { game: 'Game', toy: 'Toy', other: 'Other' };                    // 卡片角标
 
   const grid = document.getElementById('grid');
   const filters = document.getElementById('filters');
@@ -108,7 +109,7 @@
       const a = document.createElement('a');
       a.className = 'card'; a.href = it.path;
       a.style.setProperty('--tilt', `${(Math.random() * 4 - 2).toFixed(1)}deg`);
-      a.innerHTML = `<span class="tag ${it.type}">${TYPES[it.type]}</span>
+      a.innerHTML = `<span class="tag ${it.type}">${TAGS[it.type]}</span>
         <span class="icon">${it.icon}</span><span class="name">${it.name}</span><span class="desc">${it.desc}</span>`;
       grid.appendChild(a);
     }
@@ -122,7 +123,7 @@
     filters.appendChild(b);
   }
   const rnd = document.createElement('button');
-  rnd.className = 'btn'; rnd.textContent = '🎲 随便来一个';
+  rnd.className = 'btn'; rnd.textContent = '🎲 Surprise me';
   rnd.onclick = () => { location.href = ITEMS[Math.random() * ITEMS.length | 0].path; };
   filters.appendChild(rnd);
 

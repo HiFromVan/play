@@ -1,21 +1,21 @@
 <!DOCTYPE html>
-<html lang="zh-CN">
+<html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
-<title>引力高尔夫 · v made this</title>
-<meta name="description" content="每天一关的太空高尔夫：借行星的引力把球甩进洞，看看你几杆。">
+<title>Gravity Golf · v made this</title>
+<meta name="description" content="A daily space golf hole: slingshot the ball around planets into the hole. How many shots will it take you?">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>⛳</text></svg>">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link rel="manifest" href="/manifest.webmanifest">
 <meta name="theme-color" content="#f6f1e7">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="引力高尔夫">
+<meta name="apple-mobile-web-app-title" content="Gravity Golf">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="v made this">
-<meta property="og:title" content="引力高尔夫 · v made this">
-<meta property="og:description" content="每天一关的太空高尔夫：借行星的引力把球甩进洞，看看你几杆。">
+<meta property="og:title" content="Gravity Golf · v made this">
+<meta property="og:description" content="A daily space golf hole: slingshot the ball around planets into the hole. How many shots will it take you?">
 <meta property="og:url" content="https://play.vmadethis.com/golf/">
 <meta property="og:image" content="https://play.vmadethis.com/og.png">
 <meta name="twitter:card" content="summary_large_image">
@@ -53,15 +53,15 @@
 </head>
 <body>
   <a class="back" href="/">← <span class="v">v</span> made this</a>
-  <h1 class="page-title">引力高尔夫 ⛳</h1>
+  <h1 class="page-title">Gravity Golf ⛳</h1>
   <div class="toolbar modes" id="modes">
-    <button class="btn on" id="m-daily">📅 今日挑战</button>
-    <button class="btn" id="m-practice">♾️ 无限练习</button>
+    <button class="btn on" id="m-daily">📅 Daily hole</button>
+    <button class="btn" id="m-practice">♾️ Practice</button>
   </div>
   <div class="sub" id="sub"></div>
   <div class="bar">
-    <div class="score"><small>杆数</small><b id="shots">0</b></div>
-    <div class="score"><small>标准杆</small><b>3</b></div>
+    <div class="score"><small>Shots</small><b id="shots">0</b></div>
+    <div class="score"><small>Par</small><b>3</b></div>
     <div class="msg" id="msg"></div>
   </div>
   <div class="stage" id="stage">
@@ -70,15 +70,15 @@
       <h2 id="r-title"></h2>
       <pre id="r-share"></pre>
       <div class="toolbar">
-        <button class="btn on" id="r-copy">📋 复制成绩</button>
-        <button class="btn" id="r-again">再打一次（不计成绩）</button>
-        <button class="btn" id="r-next" style="display:none">下一关 →</button>
+        <button class="btn on" id="r-copy">📋 Copy result</button>
+        <button class="btn" id="r-again">Play again (unscored)</button>
+        <button class="btn" id="r-next" style="display:none">Next hole →</button>
       </div>
       <small id="r-next-time"></small>
     </div>
   </div>
-  <p class="hint">在画面上<b>按住往后拖再松手</b>把球弹出去 · 行星会把球拉弯 · 撞上行星就停在那里，下一杆从那儿打<br>
-    飞出边界罚一杆 · 7 秒后球没劲了会停下 · 每天一关，全世界同一关，至少有一种一杆进洞的打法</p>
+  <p class="hint"><b>Press, pull back and release</b> to launch the ball · planets bend its path · hit a planet and the ball stops there for your next shot<br>
+    Out of bounds costs a stroke · the ball stops after 7 seconds · one hole a day, the same for everyone, and every hole has a hole-in-one</p>
 
 <script>
 (() => {
@@ -220,9 +220,9 @@
       } catch (e) { /* 存档坏了就重来 */ }
     }
     $('sub').textContent = mode === 'daily'
-      ? `第 ${levelNo} 关 · ${new Date(Date.now() + BJ).toISOString().slice(0, 10)} · 全世界今天都是这一关${replay ? ' · 重玩（不计成绩）' : ''}`
-      : '练习关 · 随便打，不计成绩';
-    updateHud(finished ? '' : '按住往后拖，松手发射');
+      ? `Hole #${levelNo} · ${new Date(Date.now() + BJ).toISOString().slice(0, 10)} · everyone plays this hole today${replay ? ' · replay (unscored)' : ''}`
+      : 'Practice hole · play freely, unscored';
+    updateHud(finished ? '' : 'Pull back and release to shoot');
     if (finished) showResult();
   }
 
@@ -261,7 +261,7 @@
     shotStart = { x: ball.x, y: ball.y };
     ball.vx = v.vx; ball.vy = v.vy; ball.t = 0;
     flying = true; shots++; trail = [];
-    updateHud('飞……');
+    updateHud('Flying…');
   });
   cv.addEventListener('pointercancel', () => aim = null);
 
@@ -269,7 +269,7 @@
     flying = false;
     if (r === 'hole') {
       log.push('hole'); finished = true;
-      updateHud(shots === 1 ? '一杆进洞！！' : `进洞！${shots} 杆`);
+      updateHud(shots === 1 ? 'Hole in one!!' : `In! ${shots} shots`);
       saveDaily(); showResult();
       window.vtrack && window.vtrack(`${mode === 'daily' ? '每日' : '练习'}进洞 ${shots > 6 ? '7+' : shots} 杆`);
       return;
@@ -277,23 +277,23 @@
     if (r === 'out') {
       shots++; log.push('out');
       ball.x = shotStart.x; ball.y = shotStart.y; ball.vx = ball.vy = 0;
-      updateHud('出界了，罚一杆，回到原位');
+      updateHud('Out of bounds: +1 stroke, back to where you were');
     } else if (r === 'planet') {
-      log.push('planet'); updateHud('撞上行星了，从这里接着打');
+      log.push('planet'); updateHud('Hit a planet. Play on from here');
     } else {
-      log.push('stop'); updateHud('球没劲了，从这里接着打');
+      log.push('stop'); updateHud('Ball stopped. Play on from here');
     }
     saveDaily();
   }
 
   // ================= 结果和分享 =================
   function shareText() {
-    const head = mode === 'daily' ? `引力高尔夫 #${levelNo}${replay ? '（重玩）' : ''}` : '引力高尔夫 · 练习';
-    const score = shots === 1 ? '⛳ 一杆进洞！' : `⛳ ${shots} 杆${shots < PAR ? '（低于标准杆）' : shots === PAR ? '（标准杆）' : ''}`;
+    const head = mode === 'daily' ? `Gravity Golf #${levelNo}${replay ? ' (replay)' : ''}` : 'Gravity Golf · practice';
+    const score = shots === 1 ? '⛳ Hole in one!' : `⛳ ${shots} shots${shots < PAR ? ' (under par)' : shots === PAR ? ' (par)' : ''}`;
     return `${head}  ${score}\n${log.map(x => OUTCOME_EMOJI[x]).join('')}\nplay.vmadethis.com/golf`;
   }
   function showResult() {
-    $('r-title').textContent = shots === 1 ? '一杆进洞 🤯' : shots <= PAR ? `${shots} 杆进洞 🎉` : `${shots} 杆，进了！`;
+    $('r-title').textContent = shots === 1 ? 'Hole in one 🤯' : shots <= PAR ? `In with ${shots} 🎉` : `${shots} shots — you made it!`;
     $('r-share').textContent = shareText();
     $('r-again').style.display = mode === 'daily' ? '' : 'none';
     $('r-next').style.display = mode === 'practice' ? '' : 'none';
@@ -304,7 +304,7 @@
     if (mode !== 'daily') { $('r-next-time').textContent = ''; return; }
     const left = DAY - (Date.now() + BJ) % DAY;
     const h = Math.floor(left / 3600e3), m = Math.floor(left % 3600e3 / 60e3);
-    $('r-next-time').textContent = `下一关还有 ${h} 小时 ${m} 分（北京时间 0 点更新）`;
+    $('r-next-time').textContent = `Next hole in ${h}h ${m}m (new hole at midnight Beijing time)`;
   }
   setInterval(() => { if ($('result').classList.contains('show')) tickCountdown(); }, 30e3);
 
@@ -312,7 +312,7 @@
     const text = shareText();
     try {
       if (navigator.share && /Mobi|Android|iPhone/i.test(navigator.userAgent)) await navigator.share({ text });
-      else { await navigator.clipboard.writeText(text); $('r-copy').textContent = '✅ 已复制，去发给朋友'; }
+      else { await navigator.clipboard.writeText(text); $('r-copy').textContent = '✅ Copied — send it to a friend'; }
     } catch (e) { /* 用户取消分享 */ }
     window.vtrack && window.vtrack('分享成绩');
   };
@@ -322,7 +322,7 @@
   function setMode(m) {
     mode = m; replay = false;
     $('m-daily').classList.toggle('on', m === 'daily'); $('m-practice').classList.toggle('on', m === 'practice');
-    $('r-copy').textContent = '📋 复制成绩';
+    $('r-copy').textContent = '📋 Copy result';
     startLevel();
   }
   $('m-daily').onclick = () => setMode('daily');
@@ -389,7 +389,7 @@
       ctx.beginPath(); ctx.moveTo(ball.x, ball.y); ctx.lineTo(ball.x - (aim.x0 - aim.x) * 0.35 * Math.min(1, MAXDRAG / Math.max(1, Math.hypot(aim.x0 - aim.x, aim.y0 - aim.y))), ball.y - (aim.y0 - aim.y) * 0.35 * Math.min(1, MAXDRAG / Math.max(1, Math.hypot(aim.x0 - aim.x, aim.y0 - aim.y)))); ctx.stroke();
       ctx.lineCap = 'butt';
       ctx.fillStyle = '#fff'; ctx.font = '800 13px ui-rounded, sans-serif'; ctx.textAlign = 'left';
-      ctx.fillText(`力度 ${Math.round(v.power * 100)}%`, 12, 18);
+      ctx.fillText(`Power ${Math.round(v.power * 100)}%`, 12, 18);
     }
 
     // 球
@@ -416,7 +416,7 @@
     requestAnimationFrame(loop);
   }
 
-  $('msg').textContent = '正在生成今天的宇宙……';
+  $('msg').textContent = 'Building today\'s universe…';
   setTimeout(() => { startLevel(); requestAnimationFrame(loop); }, 30);
 })();
 </script>

@@ -1,21 +1,21 @@
 <!DOCTYPE html>
-<html lang="zh-CN">
+<html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>留言板 · v made this</title>
-<meta name="description" content="路过的话，留张便利贴吧。">
+<title>Guestbook · v made this</title>
+<meta name="description" content="Passing by? Leave a sticky note.">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>📝</text></svg>">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link rel="manifest" href="/manifest.webmanifest">
 <meta name="theme-color" content="#f6f1e7">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="留言板">
+<meta name="apple-mobile-web-app-title" content="Guestbook">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="v made this">
-<meta property="og:title" content="留言板 · v made this">
-<meta property="og:description" content="路过的话，留张便利贴吧。">
+<meta property="og:title" content="Guestbook · v made this">
+<meta property="og:description" content="Passing by? Leave a sticky note.">
 <meta property="og:url" content="https://play.vmadethis.com/guestbook/">
 <meta property="og:image" content="https://play.vmadethis.com/og.png">
 <meta name="twitter:card" content="summary_large_image">
@@ -58,26 +58,26 @@
 </head>
 <body>
   <a class="back" href="/">← <span class="v">v</span> made this</a>
-  <h1 class="page-title">留言板 📝</h1>
-  <p class="sub">路过的话，留张便利贴吧。</p>
+  <h1 class="page-title">Guestbook 📝</h1>
+  <p class="sub">Passing by? Leave a sticky note.</p>
 
   <form id="form" autocomplete="off">
-    <textarea id="body" maxlength="300" placeholder="想说点什么？" required></textarea>
+    <textarea id="body" maxlength="300" placeholder="Say something?" required></textarea>
     <div class="row">
-      <input type="text" id="name" class="grow" maxlength="20" placeholder="你的名字（可以不填）">
+      <input type="text" id="name" class="grow" maxlength="20" placeholder="Your name (optional)">
       <div class="colors" id="colors"></div>
     </div>
-    <input type="text" id="website" class="trap" tabindex="-1" aria-hidden="true" placeholder="别填这个">
+    <input type="text" id="website" class="trap" tabindex="-1" aria-hidden="true" placeholder="Leave this empty">
     <div class="row">
       <span class="msg grow" id="msg"></span>
       <span class="count" id="count">0 / 300</span>
-      <button class="btn on" id="send" type="submit">贴上去</button>
+      <button class="btn on" id="send" type="submit">Stick it</button>
     </div>
   </form>
 
   <div class="wall" id="wall"></div>
-  <button class="btn" id="more" style="display:none">再看看更早的</button>
-  <p class="privacy">本站会记录访问日志（含 IP、大致地区、设备），只用于统计和防刷，30 天后自动删除。</p>
+  <button class="btn" id="more" style="display:none">Show older notes</button>
+  <p class="privacy">This site keeps access logs (including IP, approximate location and device) for stats and abuse prevention only. They are deleted automatically after 30 days.</p>
 
 <script>
 (() => {
@@ -88,7 +88,7 @@
   const box = $('colors');
   COLORS.forEach((c, i) => {
     const b = document.createElement('button');
-    b.type = 'button'; b.style.background = c; b.title = '便利贴颜色';
+    b.type = 'button'; b.style.background = c; b.title = 'Note colour';
     if (i === color) b.classList.add('on');
     b.onclick = () => { color = i; localStorage.setItem('gb-color', i); box.querySelectorAll('button').forEach(x => x.classList.remove('on')); b.classList.add('on'); };
     box.appendChild(b);
@@ -98,10 +98,10 @@
 
   function ago(ms) {
     const s = (Date.now() - ms) / 1000;
-    if (s < 60) return '刚刚';
-    if (s < 3600) return `${Math.floor(s / 60)} 分钟前`;
-    if (s < 86400) return `${Math.floor(s / 3600)} 小时前`;
-    if (s < 86400 * 30) return `${Math.floor(s / 86400)} 天前`;
+    if (s < 60) return 'just now';
+    if (s < 3600) return `${Math.floor(s / 60)} min ago`;
+    if (s < 86400) return `${Math.floor(s / 3600)} h ago`;
+    if (s < 86400 * 30) return `${Math.floor(s / 86400)} d ago`;
     const d = new Date(ms); return `${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}`;
   }
 
@@ -129,10 +129,10 @@
       wall.querySelector('.empty')?.remove();
       for (const m of data.messages) wall.appendChild(note(m));
       if (data.messages.length) oldest = data.messages[data.messages.length - 1].id;
-      if (!wall.children.length) wall.innerHTML = '<div class="empty">还没有人留言，来当第一个吧</div>';
+      if (!wall.children.length) wall.innerHTML = '<div class="empty">No notes yet. Be the first!</div>';
       $('more').style.display = data.more ? '' : 'none';
     } catch (e) {
-      $('wall').innerHTML = '<div class="empty">留言加载失败了，刷新试试</div>';
+      $('wall').innerHTML = '<div class="empty">Couldn\'t load notes. Try refreshing.</div>';
     }
     $('more').disabled = false;
   }
@@ -142,8 +142,8 @@
     e.preventDefault();
     const msg = $('msg'), send = $('send');
     const body = $('body').value.trim();
-    if (!body) { msg.className = 'msg grow err'; msg.textContent = '写点什么再发吧'; return; }
-    send.disabled = true; msg.className = 'msg grow'; msg.textContent = '贴上去中……';
+    if (!body) { msg.className = 'msg grow err'; msg.textContent = 'Write something first'; return; }
+    send.disabled = true; msg.className = 'msg grow'; msg.textContent = 'Sticking…';
     const name = $('name').value.trim();
     localStorage.setItem('gb-name', name);
     try {
@@ -152,15 +152,15 @@
         body: JSON.stringify({ name, body, color, website: $('website').value }),
       });
       const data = await r.json();
-      if (!r.ok) throw new Error(data.error || '发送失败');
+      if (!r.ok) throw new Error(data.error || 'Failed to send');
       if (data.message) {
         const wall = $('wall'); wall.querySelector('.empty')?.remove();
         wall.prepend(note(data.message, true));
       }
       $('body').value = ''; $('count').textContent = '0 / 300';
-      msg.textContent = '贴好了 ✨';
+      msg.textContent = 'Stuck ✨';
     } catch (err) {
-      msg.className = 'msg grow err'; msg.textContent = err.message || '发送失败，等会儿再试';
+      msg.className = 'msg grow err'; msg.textContent = err.message || 'Failed to send, try again later';
     }
     send.disabled = false;
   });

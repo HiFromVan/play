@@ -1,20 +1,20 @@
 <!DOCTYPE html>
-<html lang="zh-CN">
+<html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
-<title>小面包车 · v made this</title>
-<meta name="description" content="开着印了 v 的小面包车一直跑，跳过路障，别撞鸟。">
+<title>Little Van · v made this</title>
+<meta name="description" content="Keep the little v van rolling. Jump the roadblocks and dodge the birds.">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link rel="manifest" href="/manifest.webmanifest">
 <meta name="theme-color" content="#f6f1e7">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="小面包车">
+<meta name="apple-mobile-web-app-title" content="Little Van">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="v made this">
-<meta property="og:title" content="小面包车 · v made this">
-<meta property="og:description" content="开着印了 v 的小面包车一直跑，跳过路障，别撞鸟。">
+<meta property="og:title" content="Little Van · v made this">
+<meta property="og:description" content="Keep the little v van rolling. Jump the roadblocks and dodge the birds.">
 <meta property="og:url" content="https://play.vmadethis.com/van/">
 <meta property="og:image" content="https://play.vmadethis.com/og.png">
 <meta name="twitter:card" content="summary_large_image">
@@ -44,14 +44,14 @@
 </head>
 <body>
   <a class="back" href="/">← <span class="v">v</span> made this</a>
-  <h1>小面包车 🚐</h1>
-  <p class="sub">跳过路障，能跑多远跑多远。</p>
+  <h1>Little Van 🚐</h1>
+  <p class="sub">Jump the roadblocks and go as far as you can.</p>
 
   <div class="stage"><canvas id="game"></canvas></div>
 
   <p class="hint">
-    <span class="kbd-only"><kbd>空格</kbd> / <kbd>↑</kbd> / </span>点屏幕 = 跳 · 按住跳得更高<br>
-    小心天上的鸟：别跳起来撞上去
+    <span class="kbd-only"><kbd>Space</kbd> / <kbd>↑</kbd> / </span>tap = jump · hold to jump higher<br>
+    Watch out for birds: don't jump into them
   </p>
 
 <script>
@@ -342,18 +342,18 @@
 
     const hud = night > 0.5 ? '#fff' : '#1d1b18';
     const score = Math.floor(dist / 10);
-    text(`最高 ${String(best).padStart(5, '0')}   ${String(score).padStart(5, '0')}`, W - 20, 24, 16, hud, 'right', 800);
+    text(`HI ${String(best).padStart(5, '0')}   ${String(score).padStart(5, '0')}`, W - 20, 24, 16, hud, 'right', 800);
 
     if (state === 'ready') {
       ctx.fillStyle = 'rgba(246,241,231,.72)'; ctx.fillRect(0, 0, W, H);
-      text(TOUCH ? '点一下 开车' : '按空格 / 点一下 开车', W / 2, H / 2 - 18, 30);
-      text('跳过路障，能跑多远跑多远', W / 2, H / 2 + 22, 16, '#1d1b18', 'center', 600);
+      text(TOUCH ? 'Tap to drive' : 'Space / tap to drive', W / 2, H / 2 - 18, 30);
+      text('Jump the roadblocks, go as far as you can', W / 2, H / 2 + 22, 16, '#1d1b18', 'center', 600);
     } else if (state === 'over') {
       ctx.fillStyle = 'rgba(29,27,24,.55)'; ctx.fillRect(0, 0, W, H);
-      text('v 撞了 💥', W / 2, H / 2 - 46, 38, '#fff');
-      text(`这次 ${lastScore}  ·  最高 ${best}`, W / 2, H / 2 + 2, 20, '#fff', 'center', 700);
-      if (newBest) text('新纪录！', W / 2, H / 2 + 34, 18, '#ffd23f');
-      if (performance.now() - overAt > 450) text(TOUCH ? '点一下 再来' : '点一下 / 空格 再来', W / 2, H / 2 + 68, 16, 'rgba(255,255,255,.8)', 'center', 600);
+      text('v crashed 💥', W / 2, H / 2 - 46, 38, '#fff');
+      text(`Score ${lastScore}  ·  Best ${best}`, W / 2, H / 2 + 2, 20, '#fff', 'center', 700);
+      if (newBest) text('New record!', W / 2, H / 2 + 34, 18, '#ffd23f');
+      if (performance.now() - overAt > 450) text(TOUCH ? 'Tap to retry' : 'Tap / Space to retry', W / 2, H / 2 + 68, 16, 'rgba(255,255,255,.8)', 'center', 600);
     }
   }
 

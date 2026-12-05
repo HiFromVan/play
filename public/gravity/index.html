@@ -1,21 +1,21 @@
 <!DOCTYPE html>
-<html lang="zh-CN">
+<html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
-<title>引力弹弓 · v made this</title>
-<meta name="description" content="拖一下扔出行星，看它绕着太阳转，或者一头撞上去。">
+<title>Gravity Slingshot · v made this</title>
+<meta name="description" content="Drag to fling a planet and watch it orbit the sun — or crash into it.">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🪐</text></svg>">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link rel="manifest" href="/manifest.webmanifest">
 <meta name="theme-color" content="#f6f1e7">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="引力弹弓">
+<meta name="apple-mobile-web-app-title" content="Gravity Slingshot">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="v made this">
-<meta property="og:title" content="引力弹弓 · v made this">
-<meta property="og:description" content="拖一下扔出行星，看它绕着太阳转，或者一头撞上去。">
+<meta property="og:title" content="Gravity Slingshot · v made this">
+<meta property="og:description" content="Drag to fling a planet and watch it orbit the sun — or crash into it.">
 <meta property="og:url" content="https://play.vmadethis.com/gravity/">
 <meta property="og:image" content="https://play.vmadethis.com/og.png">
 <meta name="twitter:card" content="summary_large_image">
@@ -29,18 +29,18 @@
 </head>
 <body>
   <a class="back" href="/">← <span class="v">v</span> made this</a>
-  <h1 class="page-title">引力弹弓 🪐</h1>
+  <h1 class="page-title">Gravity Slingshot 🪐</h1>
   <div class="stats" id="stats"></div>
   <div class="stage"><canvas id="cv"></canvas></div>
   <div class="toolbar">
-    <button class="btn" id="system">🌍 放一个太阳系</button>
-    <button class="btn" id="comet">☄️ 来颗彗星</button>
-    <button class="btn on" id="trails">轨迹：开</button>
-    <button class="btn" id="pause">⏸ 暂停</button>
-    <button class="btn" id="clear">清空</button>
+    <button class="btn" id="system">🌍 Add a solar system</button>
+    <button class="btn" id="comet">☄️ Add a comet</button>
+    <button class="btn on" id="trails">Trails: on</button>
+    <button class="btn" id="pause">⏸ Pause</button>
+    <button class="btn" id="clear">Clear</button>
   </div>
-  <p class="hint">在空白处<b>按住往后拖再松手</b>，像弹弓一样把行星弹出去 · 虚线是预计路线<br>
-    太快会飞走，太慢会掉进太阳，刚刚好就会一直转 · 行星之间也互相吸引，撞上会合成一个</p>
+  <p class="hint"><b>Press on empty space, pull back and release</b> to sling a planet · the dashed line shows its predicted path<br>
+    Too fast and it escapes, too slow and it falls into the sun, just right and it orbits forever · planets attract each other too, and merge when they collide</p>
 
 <script>
 (() => {
@@ -201,16 +201,16 @@
       ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(drag.x0, drag.y0, 5, 0, Math.PI * 2); ctx.fill();
     }
 
-    document.getElementById('stats').textContent = `在转 ${planets.length} 个 · 被太阳吃掉 ${eaten} 个 · 飞走 ${escaped} 个`;
+    document.getElementById('stats').textContent = `Orbiting ${planets.length} · eaten by the sun ${eaten} · escaped ${escaped}`;
   }
 
   document.getElementById('system').onclick = solarSystem;
   document.getElementById('comet').onclick = comet;
   document.getElementById('clear').onclick = () => { planets = []; flashes = []; eaten = 0; escaped = 0; };
   const tb = document.getElementById('trails');
-  tb.onclick = () => { showTrails = !showTrails; tb.textContent = `轨迹：${showTrails ? '开' : '关'}`; tb.classList.toggle('on', showTrails); };
+  tb.onclick = () => { showTrails = !showTrails; tb.textContent = `Trails: ${showTrails ? 'on' : 'off'}`; tb.classList.toggle('on', showTrails); };
   const pb = document.getElementById('pause');
-  const togglePause = () => { paused = !paused; pb.textContent = paused ? '▶ 继续' : '⏸ 暂停'; pb.classList.toggle('on', paused); };
+  const togglePause = () => { paused = !paused; pb.textContent = paused ? '▶ Resume' : '⏸ Pause'; pb.classList.toggle('on', paused); };
   pb.onclick = togglePause;
   addEventListener('keydown', e => { if (e.code === 'Space') { e.preventDefault(); togglePause(); } });
 

@@ -1,21 +1,21 @@
 <!DOCTYPE html>
-<html lang="zh-CN">
+<html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
-<title>斑纹生成器 · v made this</title>
-<meta name="description" content="两种化学物质互相反应，长出豹纹、斑马纹和珊瑚。">
+<title>Pattern Maker · v made this</title>
+<meta name="description" content="Two chemicals react and grow leopard spots, zebra stripes and coral.">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🐆</text></svg>">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link rel="manifest" href="/manifest.webmanifest">
 <meta name="theme-color" content="#f6f1e7">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="斑纹生成器">
+<meta name="apple-mobile-web-app-title" content="Pattern Maker">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="v made this">
-<meta property="og:title" content="斑纹生成器 · v made this">
-<meta property="og:description" content="两种化学物质互相反应，长出豹纹、斑马纹和珊瑚。">
+<meta property="og:title" content="Pattern Maker · v made this">
+<meta property="og:description" content="Two chemicals react and grow leopard spots, zebra stripes and coral.">
 <meta property="og:url" content="https://play.vmadethis.com/patterns/">
 <meta property="og:image" content="https://play.vmadethis.com/og.png">
 <meta name="twitter:card" content="summary_large_image">
@@ -30,30 +30,30 @@
 </head>
 <body>
   <a class="back" href="/">← <span class="v">v</span> made this</a>
-  <h1 class="page-title">斑纹生成器 🐆</h1>
+  <h1 class="page-title">Pattern Maker 🐆</h1>
   <div class="toolbar" id="presets"></div>
   <div class="stage"><canvas id="cv"></canvas></div>
   <div class="toolbar">
-    <button class="btn" id="seed">🎲 随手撒点</button>
-    <button class="btn" id="palette">🎨 换颜色</button>
-    <button class="btn" id="clear">清空</button>
+    <button class="btn" id="seed">🎲 Sprinkle seeds</button>
+    <button class="btn" id="palette">🎨 Change colours</button>
+    <button class="btn" id="clear">Clear</button>
   </div>
-  <p class="hint">在画面上<b>点或拖着画</b>，花纹会从你画的地方长出来 · 切换上面的花纹类型，已有的图案会慢慢变形</p>
+  <p class="hint"><b>Tap or drag</b> on the canvas and patterns grow from where you draw · switch the pattern type above and the existing pattern slowly morphs</p>
   <details>
-    <summary>这是怎么长出来的？</summary>
-    画面上有两种看不见的“化学物质”A 和 B。B 碰到 A 会把 A 变成更多的 B，B 自己又会慢慢消失，同时两者都在往四周扩散，只是 A 扩散得比 B 快。<br>
-    就这么几条规则，调一调“补充 A 的速度”和“B 消失的速度”，就能长出斑点、条纹、迷宫和珊瑚。图灵在 1952 年就猜测动物身上的斑纹是这样来的，这个模型叫 Gray-Scott 反应扩散。
+    <summary>How does it grow?</summary>
+    There are two invisible “chemicals”, A and B. When B meets A it turns A into more B, while B itself slowly fades away. Both spread out, but A spreads faster than B.<br>
+    With just these rules, tuning “how fast A is fed” and “how fast B fades” gives spots, stripes, mazes and coral. Alan Turing guessed in 1952 that animal markings form this way; this model is called Gray-Scott reaction–diffusion.
   </details>
 
 <script>
 (() => {
   const cv = document.getElementById('cv'), ctx = cv.getContext('2d');
   const PRESETS = [
-    { name: '🐆 豹纹斑点', f: 0.0367, k: 0.0649 },
-    { name: '🦓 斑马迷宫', f: 0.029,  k: 0.057 },
-    { name: '🪸 珊瑚',     f: 0.0545, k: 0.062 },
-    { name: '👆 指纹',     f: 0.037,  k: 0.06 },
-    { name: '🫧 泡泡',     f: 0.039,  k: 0.058 },
+    { name: '🐆 Leopard spots', f: 0.0367, k: 0.0649 },
+    { name: '🦓 Zebra maze', f: 0.029,  k: 0.057 },
+    { name: '🪸 Coral',     f: 0.0545, k: 0.062 },
+    { name: '👆 Fingerprint',     f: 0.037,  k: 0.06 },
+    { name: '🫧 Bubbles',     f: 0.039,  k: 0.058 },
   ];
   const PALETTES = [
     [[246, 241, 231], [255, 210, 63], [255, 90, 54], [29, 27, 24]],

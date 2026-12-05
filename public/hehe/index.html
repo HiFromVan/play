@@ -1,21 +1,21 @@
 <!DOCTYPE html>
-<html lang="zh-CN">
+<html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
-<title>合合 · v made this</title>
-<meta name="description" content="滑动合并的小游戏，有数字、斐波那契、交通工具进化、生物进化等多种玩法。">
+<title>Merge · v made this</title>
+<meta name="description" content="A slide-and-merge game with numbers, Fibonacci, vehicle evolution, life evolution and more.">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🧩</text></svg>">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link rel="manifest" href="/manifest.webmanifest">
 <meta name="theme-color" content="#f6f1e7">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="合合">
+<meta name="apple-mobile-web-app-title" content="Merge">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="v made this">
-<meta property="og:title" content="合合 · v made this">
-<meta property="og:description" content="滑动合并的小游戏，有数字、斐波那契、交通工具进化、生物进化等多种玩法。">
+<meta property="og:title" content="Merge · v made this">
+<meta property="og:description" content="A slide-and-merge game with numbers, Fibonacci, vehicle evolution, life evolution and more.">
 <meta property="og:url" content="https://play.vmadethis.com/hehe/">
 <meta property="og:image" content="https://play.vmadethis.com/og.png">
 <meta name="twitter:card" content="summary_large_image">
@@ -58,24 +58,24 @@
 </head>
 <body>
   <a class="back" href="/">← <span class="v">v</span> made this</a>
-  <h1 class="page-title">合合 🧩</h1>
+  <h1 class="page-title">Merge 🧩</h1>
   <div class="toolbar modes" id="modes"></div>
   <div class="goal" id="goal"></div>
   <div class="bar">
-    <div class="score"><small>分数</small><b id="score">0</b></div>
-    <div class="score"><small>最高</small><b id="best">0</b></div>
-    <button class="btn" id="undo">↶ 撤销</button>
-    <button class="btn" id="restart">重来</button>
+    <div class="score"><small>Score</small><b id="score">0</b></div>
+    <div class="score"><small>Best</small><b id="best">0</b></div>
+    <button class="btn" id="undo">↶ Undo</button>
+    <button class="btn" id="restart">Restart</button>
   </div>
   <div class="board-wrap" id="wrap">
     <div class="board" id="board"></div>
     <div class="overlay" id="overlay">
       <h2 id="ov-title"></h2>
       <div id="ov-text"></div>
-      <div class="toolbar"><button class="btn" id="ov-continue">接着玩</button><button class="btn on" id="ov-restart">再来一局</button></div>
+      <div class="toolbar"><button class="btn" id="ov-continue">Keep going</button><button class="btn on" id="ov-restart">New game</button></div>
     </div>
   </div>
-  <p class="hint"><span class="kbd-only"><kbd>←↑→↓</kbd> / <kbd>WASD</kbd> / </span>在棋盘上滑动 · 两块一样的撞在一起就合成下一级<span class="kbd-only"> · <kbd>Z</kbd> 撤销一步</span></p>
+  <p class="hint"><span class="kbd-only"><kbd>←↑→↓</kbd> / <kbd>WASD</kbd> / </span>swipe the board · two matching tiles merge into the next level<span class="kbd-only"> · <kbd>Z</kbd> to undo</span></p>
 
 <script>
 (() => {
@@ -91,16 +91,16 @@
 
   const same = (a, b) => a === b;
   const MODES = {
-    classic: { name: '经典', n: 4, label: l => pow2(l), score: pow2, canMerge: same, merge: a => a + 1, spawn: () => (Math.random() < 0.9 ? 0 : 1), goal: 10, goalText: '合出 2048 就算通关' },
+    classic: { name: 'Classic', n: 4, label: l => pow2(l), score: pow2, canMerge: same, merge: a => a + 1, spawn: () => (Math.random() < 0.9 ? 0 : 1), goal: 10, goalText: 'Make 2048 to win' },
     fib: {
-      name: '斐波那契', n: 4, label: l => FIB[l], score: l => FIB[l],
+      name: 'Fibonacci', n: 4, label: l => FIB[l], score: l => FIB[l],
       canMerge: (a, b) => Math.abs(a - b) === 1 || (a === 0 && b === 0), merge: (a, b) => Math.max(a, b) + 1,
-      spawn: () => (Math.random() < 0.85 ? 0 : 1), goal: 15, goalText: '只有相邻的两个斐波那契数能合并：1+1=2，2+3=5，3+5=8…… 目标 1597',
+      spawn: () => (Math.random() < 0.85 ? 0 : 1), goal: 15, goalText: 'Only neighbouring Fibonacci numbers merge: 1+1=2, 2+3=5, 3+5=8… Goal: 1597',
     },
-    vehicle: { name: '交通进化', n: 4, emoji: VEHICLES, label: l => VEHICLES[Math.min(l, VEHICLES.length - 1)], score: pow2, canMerge: same, merge: a => a + 1, spawn: () => (Math.random() < 0.9 ? 0 : 1), goal: 11, goalText: VEHICLES.join(' → ') },
-    life: { name: '生物进化', n: 4, emoji: LIFE, label: l => LIFE[Math.min(l, LIFE.length - 1)], score: pow2, canMerge: same, merge: a => a + 1, spawn: () => (Math.random() < 0.9 ? 0 : 1), goal: 12, goalText: LIFE.join(' → ') },
-    hell: { name: '3×3 地狱', n: 3, label: l => pow2(l), score: pow2, canMerge: same, merge: a => a + 1, spawn: () => (Math.random() < 0.9 ? 0 : 1), goal: 7, goalText: '只有 9 个格子，合出 256 就很厉害了' },
-    chill: { name: '6×6 养老', n: 6, label: l => pow2(l), score: pow2, canMerge: same, merge: a => a + 1, spawn: () => (Math.random() < 0.9 ? 0 : 1), goal: 12, goalText: '格子多，慢慢玩，目标 8192' },
+    vehicle: { name: 'Vehicles', n: 4, emoji: VEHICLES, label: l => VEHICLES[Math.min(l, VEHICLES.length - 1)], score: pow2, canMerge: same, merge: a => a + 1, spawn: () => (Math.random() < 0.9 ? 0 : 1), goal: 11, goalText: VEHICLES.join(' → ') },
+    life: { name: 'Evolution', n: 4, emoji: LIFE, label: l => LIFE[Math.min(l, LIFE.length - 1)], score: pow2, canMerge: same, merge: a => a + 1, spawn: () => (Math.random() < 0.9 ? 0 : 1), goal: 12, goalText: LIFE.join(' → ') },
+    hell: { name: '3×3 Hell', n: 3, label: l => pow2(l), score: pow2, canMerge: same, merge: a => a + 1, spawn: () => (Math.random() < 0.9 ? 0 : 1), goal: 7, goalText: 'Only 9 cells. Making 256 is already impressive' },
+    chill: { name: '6×6 Chill', n: 6, label: l => pow2(l), score: pow2, canMerge: same, merge: a => a + 1, spawn: () => (Math.random() < 0.9 ? 0 : 1), goal: 12, goalText: 'Lots of room, take it easy. Goal: 8192' },
   };
 
   // ---------- 状态 ----------
@@ -254,8 +254,8 @@
     const showWin = won && !keepGoing && !over;
     ov.classList.toggle('show', over || showWin);
     document.getElementById('ov-continue').style.display = showWin ? '' : 'none';
-    if (over) { document.getElementById('ov-title').textContent = '动不了了 🫠'; document.getElementById('ov-text').textContent = `这局 ${score} 分。可以撤销一步再试试。`; }
-    else if (showWin) { document.getElementById('ov-title').textContent = '通关 🎉'; document.getElementById('ov-text').textContent = `合出了 ${M.label(M.goal)}！还能继续往上合。`; }
+    if (over) { document.getElementById('ov-title').textContent = 'No moves left 🫠'; document.getElementById('ov-text').textContent = `You scored ${score}. Undo a move and try again?`; }
+    else if (showWin) { document.getElementById('ov-title').textContent = 'You win 🎉'; document.getElementById('ov-text').textContent = `You made ${M.label(M.goal)}! You can keep merging.`; }
   }
 
   // ---------- 模式切换 ----------

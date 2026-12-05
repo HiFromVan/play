@@ -21,11 +21,11 @@ export default {
     try {
       if (p === '/api/messages' && request.method === 'GET') return list(url, env);
       if (p === '/api/messages' && request.method === 'POST') return create(request, env);
-      if (p.startsWith('/api/')) return json({ error: '没有这个接口' }, 404);
+      if (p.startsWith('/api/')) return json({ error: 'Not found' }, 404);
       return env.ASSETS.fetch(request);
     } catch (err) {
       console.error(err);
-      return json({ error: '服务器出错了，等会儿再试' }, 500);
+      return json({ error: 'Server error, try again later' }, 500);
     }
   },
 };
@@ -42,15 +42,15 @@ async function list(url, env) {
 
 async function create(request, env) {
   let data;
-  try { data = await request.json(); } catch { return json({ error: '格式不对' }, 400); }
+  try { data = await request.json(); } catch { return json({ error: 'Bad request' }, 400); }
 
   // 隐藏字段被填了，基本就是机器人：假装成功，不入库
   if (data.website) return json({ ok: true });
 
-  const name = clean(data.name, MAX_NAME) || '匿名';
+  const name = clean(data.name, MAX_NAME) || 'Anonymous';
   const body = clean(data.body, MAX_BODY, true);
   const color = Math.max(0, Math.min(5, Number(data.color) | 0));
-  if (!body) return json({ error: '写点什么再发吧' }, 400);
+  if (!body) return json({ error: 'Write something first' }, 400);
 
   const now = Date.now();
   const ipHash = await sha(`${env.IP_SALT || 'vmadethis'}:${request.headers.get('CF-Connecting-IP') || 'unknown'}`);
@@ -58,9 +58,9 @@ async function create(request, env) {
     'SELECT MAX(created_at) AS last, COUNT(*) AS n FROM messages WHERE ip_hash = ? AND created_at > ?',
   ).bind(ipHash, now - DAY).first();
   if (recent && recent.last && now - recent.last < COOLDOWN_MS) {
-    return json({ error: `慢一点，${Math.ceil((COOLDOWN_MS - (now - recent.last)) / 1000)} 秒后再发` }, 429);
+    return json({ error: `Slow down — try again in ${Math.ceil((COOLDOWN_MS - (now - recent.last)) / 1000)} s` }, 429);
   }
-  if (recent && recent.n >= DAILY_LIMIT) return json({ error: '今天发得够多了，明天再来' }, 429);
+  if (recent && recent.n >= DAILY_LIMIT) return json({ error: 'That\'s enough notes for today. Come back tomorrow' }, 429);
 
   const row = await env.DB.prepare(
     'INSERT INTO messages (name, body, color, ip_hash, created_at) VALUES (?, ?, ?, ?, ?) RETURNING id, name, body, color, created_at',
